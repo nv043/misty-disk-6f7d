@@ -41,7 +41,16 @@ function fixLine(line: string): string {
   if (data === "[DONE]") return line;
   try {
     const chunk = JSON.parse(data);
-    if (chunk.response && chunk.choices?.[0]?.delta?.content) chunk.response = "";
+    const delta = chunk.choices?.[0]?.delta;
+
+    // Text: drop the native copy if the OpenAI-style delta has the same content
+    if (chunk.response && delta?.content) chunk.response = "";
+
+    // Tool calls: same issue. Drop the native copy if the delta has them
+    if (Array.isArray(chunk.tool_calls) && Array.isArray(delta?.tool_calls)) {
+      delete chunk.tool_calls;
+    }
+
     return `data: ${JSON.stringify(chunk)}`;
   } catch {
     return line;

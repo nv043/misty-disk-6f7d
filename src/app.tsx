@@ -112,19 +112,107 @@ function ToolIO({ label, value }: { label: string; value: unknown }) {
     </div>
   );
 }
+type ToolPart = Parameters<typeof getToolName>[0];
+type AddToolOutput = (args: { toolCallId: string; output: unknown }) => void;
 
+// Find a command card that's still waiting for output
+function findPendingCommand(messages: UIMessage[]) {
+  const last = messages[messages.length - 1];
+  if (last?.role !== "assistant") return undefined;
+  return last.parts.find(
+    (p): p is ToolPart =>
+      isToolUIPart(p) &&
+      getToolName(p) === "askEngineerToRun" &&
+      p.state === "input-available"
+  );
+}
+
+function normalizeCommand(cmd: string): string {
+  return cmd.replace(
+    /^(GET|POST|PUT|DELETE|HEAD)\s+\/?(cat|cluster|nodes|tasks|snapshot|ilm|index_template|security|license|ingest)\b/i,
+    (_m, method, api) => `${method.toUpperCase()} _${api}`
+  );
+}
+
+function CommandCard({ part }: { part: ToolPart }) {
+  const { analysis = "", command: rawCommand = "", reason = "" } = (part.input ?? {}) as {
+    analysis?: string;
+    command?: string;
+    reason?: string;
+  };
+  const command = normalizeCommand(rawCommand);
+  const reply =
+    part.state === "output-available"
+      ? ((part.output as { engineerReply?: string })?.engineerReply ?? "")
+      : undefined;
+
+  return (
+    <>
+      <div className="flex justify-start">
+        <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-kumo-base text-kumo-default leading-relaxed p-3 space-y-2">
+          {analysis && (
+            <Streamdown className="sd-theme" plugins={{ code }} controls={false}>
+              {analysis}
+            </Streamdown>
+          )}
+          {reason && (
+            <Text size="xs" variant="secondary">
+              {reason}
+            </Text>
+          )}
+          <div>Run this and send me the output:</div>
+          <div className="flex items-start gap-2">
+            <pre className="flex-1 font-mono text-sm bg-kumo-control rounded-lg px-3 py-2 overflow-auto whitespace-pre-wrap">
+              {command}
+            </pre>
+            <Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(command)}>
+              Copy
+            </Button>
+          </div>
+        </div>
+      </div>
+      {reply !== undefined && <EngineerReply text={reply} />}
+    </>
+  );
+}
+
+// Your reply, shown as a normal user bubble. Long pastes are collapsed.
+function EngineerReply({ text }: { text: string }) {
+  const lines = text.split("\n");
+  return (
+    <div className="flex justify-end">
+      <div className="max-w-[85%] px-4 py-2.5 rounded-2xl rounded-br-md bg-kumo-contrast text-kumo-inverse">
+        {lines.length > 8 ? (
+          <details>
+            <summary className="cursor-pointer text-sm">Output ({lines.length} lines)</summary>
+            <pre className="text-[11px] mt-2 max-h-80 overflow-auto">{text}</pre>
+          </details>
+        ) : (
+          <pre className={`text-sm whitespace-pre-wrap ${lines.length > 1 ? "font-mono" : "font-sans"}`}>
+            {text}
+          </pre>
+        )}
+      </div>
+    </div>
+  );
+}
 function ToolPartView({
   part,
-  addToolApprovalResponse
+  addToolApprovalResponse,
 }: {
   part: UIMessage["parts"][number];
-  addToolApprovalResponse: (response: {
-    id: string;
-    approved: boolean;
-  }) => void;
+  addToolApprovalResponse: (response: { id: string; approved: boolean }) => void;
+  addToolOutput: AddToolOutput;
 }) {
   if (!isToolUIPart(part)) return null;
   const toolName = getToolName(part);
+
+  if (
+    toolName === "askEngineerToRun" &&
+    (part.state === "input-available" || part.state === "output-available")
+  ) {
+    return <CommandCard part={part} />;
+  }
 
   // Completed
   if (part.state === "output-available") {
@@ -356,24 +444,15 @@ function Chat() {
     sendMessage,
     clearHistory,
     addToolApprovalResponse,
+    addToolOutput,
     stop,
     status
   } = useAgentChat({
     agent,
-    experimental_throttle: 100,
-    onToolCall: async ({ toolCall, addToolOutput }) => {
-      if (toolCall.toolName === "getUserTimezone") {
-        addToolOutput({
-          toolCallId: toolCall.toolCallId,
-          output: {
-            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-            localTime: new Date().toLocaleTimeString()
-          }
-        });
-      }
-    }
+    experimental_throttle: 100
   });
 
+  const pendingCommand = findPendingCommand(messages);
   const isStreaming = status === "streaming" || status === "submitted";
 
   useEffect(() => {
@@ -456,6 +535,20 @@ function Chat() {
     for (const att of attachments) {
       const dataUri = await fileToDataUri(att.file);
       parts.push({ type: "file", mediaType: att.mediaType, url: dataUri });
+    }
+
+    const pending = findPendingCommand(messages);
+    if (pending && text) {
+      setInput("");
+      if (textareaRef.current) textareaRef.current.style.height = "auto";
+      addToolOutput({
+        toolCallId: pending.toolCallId,
+        // Cap size so one huge paste can't blow Llama's 24k context
+        output: {
+          engineerReply: text.length > 8000 ? `${text.slice(0, 8000)}\n[truncated]` : text
+        }
+      });
+      return;
     }
 
     for (const att of attachments) URL.revokeObjectURL(att.preview);
@@ -686,7 +779,10 @@ function Chat() {
             <Button
               variant="secondary"
               icon={<TrashIcon size={16} />}
-              onClick={clearHistory}
+              onClick={() => {
+                clearHistory();
+                agent.stub.resetIncident();
+              }}
             >
               Clear
             </Button>
@@ -749,6 +845,7 @@ function Chat() {
                         key={key}
                         part={part}
                         addToolApprovalResponse={addToolApprovalResponse}
+                        addToolOutput={addToolOutput}
                       />
                     );
                   }
@@ -918,9 +1015,11 @@ function Chat() {
               }}
               onPaste={handlePaste}
               placeholder={
-                attachments.length > 0
-                  ? "Add a message or send images..."
-                  : "Send a message..."
+                pendingCommand
+                  ? "Paste the command output (or ask a question)..."
+                  : attachments.length > 0
+                    ? "Add a message or send images..."
+                    : "Send a message..."
               }
               disabled={!connected || isStreaming}
               rows={1}

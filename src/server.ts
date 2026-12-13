@@ -13,8 +13,15 @@ import { z } from "zod";
 import { dedupeAiBinding } from "./dedupe-ai";
 import { SYSTEM_PROMPT } from "./prompt";
 
+type Incident = { facts: string[]; commandsRun: string[] };
 
-export class ChatAgent extends AIChatAgent<Env> {
+export class ChatAgent extends AIChatAgent<Env, Incident> {
+  initialState: Incident = { facts: [], commandsRun: [] };
+
+  @callable()
+  resetIncident() {
+    this.setState(this.initialState);
+  }
   maxPersistedMessages = 100;
   chatRecovery = true;
   // Wait for MCP connections to be re-established after hibernation before
@@ -52,6 +59,13 @@ export class ChatAgent extends AIChatAgent<Env> {
   async onChatMessage(_onFinish: unknown, options?: OnChatMessageOptions) {
     const mcpTools = this.mcp.getAITools();
     const workersai = createWorkersAI({ binding: dedupeAiBinding(this.env.AI) });
+    const { facts, commandsRun } = this.state;
+    const notebook = `## Incident notebook (established facts: trust these and do not re-ask)
+    Facts:
+    ${facts.length ? facts.map((f) => `- ${f}`).join("\n") : "- none yet"}
+
+    Commands already run (do NOT ask for these again unless something changed):
+    ${commandsRun.length ? commandsRun.map((c) => `- ${c}`).join("\n") : "- none yet"}`;
 
     const result = streamText({
       model: workersai("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
@@ -60,79 +74,68 @@ export class ChatAgent extends AIChatAgent<Env> {
         system: SYSTEM_PROMPT + "\n\n" + getSchedulePrompt({ date: new Date() }),
       // Prune old tool calls and reasoning to save tokens on long conversations
       messages: pruneMessages({
-        messages: await convertToModelMessages(this.messages),
-        toolCalls: "before-last-2-messages",
-        reasoning: "before-last-message"
+        messages: await convertToModelMessages(this.messages)
       }),
       tools: {
-        // MCP tools from connected servers
-        ...mcpTools,
-
-        // Client-side tool: no execute function — the browser handles it
-        getUserTimezone: tool({
+        // Client-side tool: no execute function. The browser shows a card,
+        // the engineer runs the command and pastes the output, and that
+        // becomes the tool result.
+        askEngineerToRun: tool({
           description:
-            "Get the user's timezone from their browser. Use this when you need to know the user's local time.",
-          inputSchema: z.object({})
-        }),
-
-
-        scheduleTask: tool({
-          description:
-            "Schedule a task to be executed at a later time. Use this when the user asks to be reminded or wants something done later.",
-          inputSchema: scheduleSchema,
-          execute: async ({ when, description }) => {
-            if (when.type === "no-schedule") {
-              return "Not a valid schedule input";
-            }
-            const input =
-              when.type === "scheduled"
-                ? when.date
-                : when.type === "delayed"
-                  ? when.delayInSeconds
-                  : when.type === "cron"
-                    ? when.cron
-                    : null;
-            if (!input) return "Invalid schedule type";
-            try {
-              this.schedule(input, "executeTask", description, {
-                idempotent: true
-              });
-              return `Task scheduled: "${description}" (${when.type}: ${input})`;
-            } catch (error) {
-              return `Error scheduling task: ${error}`;
-            }
+            "Ask the engineer to run ONE Elasticsearch command and send back the output. The result's engineerReply is whatever the engineer sent next: usually the command output, but it may be a question or comment.",          inputSchema: z.object({
+            analysis: z
+              .string()
+              .optional()
+              .describe(
+                "Your interpretation of the PREVIOUS command's output: the key numbers, what they mean, and your current hypothesis. Leave empty for the first command."
+              ),
+            facts: z
+              .string()
+              .optional()
+              .describe(
+                "NEW durable facts learned from the previous output, one per line. E.g. 'Cluster should have 3 nodes, only 2 present' or 'metrics-2026.12.12: both primaries unassigned, NODE_LEFT, 0 replicas'"
+              ),
+            command: z
+              .string()
+              .describe(
+                "Exact command in Kibana Dev Tools syntax, e.g. 'GET _cluster/health' or 'GET _cat/shards?v'. Elasticsearch API paths ALWAYS start with an underscore: _cluster, _cat, _nodes."
+              ),
+            reason: z
+              .string()
+              .optional()
+              .describe("One sentence explaining why this is the next step")
+          })                                   // closes z.object({
+        })                                     // closes tool({
+      },                                       // closes tools: {
+      stopWhen: stepCountIs(5),
+      abortSignal: options?.abortSignal,
+      onStepFinish: ({ toolCalls, content }) => {
+        for (const call of toolCalls) {
+          console.log("[tool call]", call.toolName, JSON.stringify(call.input));
+          if (call.toolName === "askEngineerToRun") {
+            const input = call.input as { command?: string; facts?: string };
+            const newFacts = (input.facts ?? "")
+              .split("\n")
+              .map((f) => f.replace(/^[-*]\s*/, "").trim())
+              .filter(Boolean);
+            this.setState({
+              facts: [...this.state.facts, ...newFacts].slice(-30),
+              commandsRun: input.command
+                ? [...this.state.commandsRun, input.command]
+                : this.state.commandsRun
+            });
           }
-        }),
-
-        getScheduledTasks: tool({
-          description: "List all tasks that have been scheduled",
-          inputSchema: z.object({}),
-          execute: async () => {
-            const tasks = this.getSchedules();
-            return tasks.length > 0 ? tasks : "No scheduled tasks found.";
-          }
-        }),
-
-        cancelScheduledTask: tool({
-          description: "Cancel a scheduled task by its ID",
-          inputSchema: z.object({
-            taskId: z.string().describe("The ID of the task to cancel")
-          }),
-          execute: async ({ taskId }) => {
-            try {
-              this.cancelSchedule(taskId);
-              return `Task ${taskId} cancelled.`;
-            } catch (error) {
-              return `Error cancelling task: ${error}`;
-            }
-          }
-        })
+        }
+        // ...tool-error logging unchanged
       },
-      stopWhen: stepCountIs(20),
-      abortSignal: options?.abortSignal
     });
 
-    return result.toUIMessageStreamResponse();
+    return result.toUIMessageStreamResponse({
+      onError: (error) => {
+        console.error("[stream error]", error);
+        return error instanceof Error ? error.message : String(error);
+      }
+});
   }
 
   async executeTask(description: string, _task: Schedule<string>) {
