@@ -3,7 +3,7 @@ import { useAgent } from "agents/react";
 import { useAgentChat } from "@cloudflare/ai-chat/react";
 import { getToolName, isToolUIPart, type UIMessage } from "ai";
 import type { MCPServersState } from "agents";
-import type { ChatAgent } from "./server";
+import type { ChatAgent, Incident, PostMortem } from "./server";
 import {
   Badge,
   Button,
@@ -345,9 +345,65 @@ function ToolPartView({
   return null;
 }
 
+function PostMortemPanel({ pm, onClose }: { pm: PostMortem; onClose: () => void }) {
+  if (pm.status === "idle") return null;
+
+  if (pm.status === "gathering" || pm.status === "drafting") {
+    return (
+      <Surface className="px-4 py-3 rounded-xl ring ring-kumo-line flex items-center gap-2">
+        <GearIcon size={14} className="animate-spin text-kumo-inactive" />
+        <Text size="sm">
+          {pm.status === "gathering" ? "Gathering incident data..." : "Drafting post-mortem..."}
+        </Text>
+      </Surface>
+    );
+  }
+
+  if (pm.status === "error") {
+    return (
+      <Surface className="px-4 py-3 rounded-xl ring-2 ring-kumo-danger">
+        <Text size="sm">Post-mortem failed: {pm.error}</Text>
+        <Button size="sm" variant="secondary" onClick={onClose}>Dismiss</Button>
+      </Surface>
+    );
+  }
+
+  return (
+    <Surface className="px-4 py-3 rounded-xl ring ring-kumo-line">
+      <div className="flex items-center justify-between mb-2">
+        <Text size="sm" bold>Post-mortem draft</Text>
+        <div className="flex gap-2">
+          <Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(pm.markdown)}>
+            Copy markdown
+          </Button>
+          <Button size="sm" variant="secondary" onClick={onClose}>Close</Button>
+        </div>
+      </div>
+      <Streamdown className="sd-theme" plugins={{ code }} controls={false}>
+        {pm.markdown}
+      </Streamdown>
+    </Surface>
+  );
+}
+
+// Each browser gets its own agent instance (its own chat, notebook and post-mortem)
+function getIncidentId(): string {
+  try {
+    let id = localStorage.getItem("incidentId");
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem("incidentId", id);
+    }
+    return id;
+  } catch {
+    return crypto.randomUUID(); // storage blocked: one instance per page load
+  }
+}
+
 // ── Main chat ─────────────────────────────────────────────────────────
 
 function Chat() {
+  
   const [connected, setConnected] = useState(false);
   const [input, setInput] = useState("");
   const [showDebug, setShowDebug] = useState(false);
@@ -368,9 +424,12 @@ function Chat() {
   const [mcpUrl, setMcpUrl] = useState("");
   const [isAddingServer, setIsAddingServer] = useState(false);
   const mcpPanelRef = useRef<HTMLDivElement>(null);
-
+  const [incident, setIncident] = useState<Incident | null>(null);
+  const [incidentId] = useState(getIncidentId);
   const agent = useAgent<ChatAgent>({
     agent: "ChatAgent",
+    name: incidentId,
+    onStateUpdate: useCallback((state: unknown) => setIncident(state as Incident), []),
     onOpen: useCallback(() => setConnected(true), []),
     onClose: useCallback(() => setConnected(false), []),
     onError: useCallback(
@@ -935,7 +994,12 @@ function Chat() {
               </div>
             );
           })}
-
+          {incident?.postMortem && (
+            <PostMortemPanel
+              pm={incident.postMortem}
+              onClose={() => agent.stub.dismissPostMortem()}
+            />
+          )}
           <div ref={messagesEndRef} />
         </div>
       </div>
