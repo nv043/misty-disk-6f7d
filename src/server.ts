@@ -51,6 +51,24 @@ function lastEngineerText(messages: { role: string; parts: unknown[] }[]): strin
   return "";
 }
 
+// True if writePostMortem was already called after the engineer's latest message
+function postMortemAlreadyCalled(messages: { role: string; parts: unknown[] }[]): boolean {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const parts = messages[i].parts as {
+      type: string;
+      output?: { engineerReply?: string };
+    }[];
+    for (let j = parts.length - 1; j >= 0; j--) {
+      const p = parts[j];
+      if (p.type === "tool-writePostMortem") return true;
+      // Reached the engineer's latest message without seeing a call
+      if (messages[i].role === "user" && p.type === "text") return false;
+      if (p.type === "tool-askEngineerToRun" && p.output?.engineerReply) return false;
+    }
+  }
+  return false;
+}
+
 export class ChatAgent extends AIChatAgent<Env, Incident> {
   initialState: Incident = {
   facts: [],
@@ -150,6 +168,15 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
     const clusterStatus = lastClusterStatus(this.messages);
 
     // The incident notebook: persistent state, injected into the prompt every turn
+    // Short plain-text replies from the engineer (corrections, context) become facts automatically
+    const lastReply = lastEngineerText(this.messages).trim();
+    const looksLikeOutput = /[{}\[\]]|\n|\s{3,}/.test(lastReply);
+    if (lastReply && !looksLikeOutput && lastReply.length < 300) {
+      const fact = `Engineer said: "${lastReply}"`;
+      if (!this.state.facts.includes(fact)) {
+        this.setState({ ...this.state, facts: [...this.state.facts, fact].slice(-30) });
+      }
+    }
     const { facts, commandsRun, hypothesis } = this.state;
     const notebook = `## Incident notebook
     Current time (UTC): ${new Date().toISOString().slice(0, 16)}Z
@@ -164,12 +191,15 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
     CURRENT HYPOTHESIS AND GOAL:
     ${hypothesis || "None yet. Start with GET _cluster/health."}
 
-    Your next step must move toward this goal. If the root cause is known, help fix it; don't keep collecting unrelated diagnostics.`;
-    const wantsPostMortem = /post.?mortem|incident report|write.?up|write (this|it|all this) up/i.test(
-      lastEngineerText(this.messages)
-    );
+    
+    Your next step must move toward this goal, UNLESS the latest output or the engineer's last message contradicts it. In that case, revise the hypothesis first.`;
+    const wantsPostMortem =
+      /post.?mortem|incident report|write.?up|write (this|it|all this) up/i.test(
+        lastEngineerText(this.messages)
+      ) && !postMortemAlreadyCalled(this.messages);
     const result = streamText({
       model: workersai("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+      //model: workersai("@cf/openai/gpt-oss-120b", {
       //model: workersai("@cf/meta/llama-3.1-8b-instruct", {
         sessionAffinity: this.sessionAffinity
       }),
@@ -219,6 +249,8 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
           inputSchema: z.object({}),
           // Only show the approval card when the post-mortem would actually start
           needsApproval: async () => {
+            const pm = this.state.postMortem.status;
+            if (pm === "gathering" || pm === "drafting") return false; // execute just says "already drafting"
             const health = lastClusterStatus(this.messages);
             return health === "green" || health === "yellow";
           },
@@ -245,16 +277,17 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
       // If writePostMortem was refused in this turn, remove it so Llama can't keep retrying.
       // It can only ask for a command (e.g. GET _cluster/health) or reply in text.
       prepareStep: ({ steps, stepNumber }) => {
-        const refused = steps.some((s) =>
-          s.toolResults.some(
-            (r) =>
-              r.toolName === "writePostMortem" &&
-              (r.output as { started?: boolean })?.started === false
-          )
+        const results = steps.flatMap((s) =>
+          s.toolResults.filter((r) => r.toolName === "writePostMortem")
         );
-        if (refused) return { activeTools: ["askEngineerToRun"] };
-
-        // The engineer asked for a post-mortem: force the tool on the first step
+        if (results.some((r) => (r.output as { started?: boolean })?.started)) {
+          // Started: just tell the engineer it's drafting. No more tools this turn.
+          return { toolChoice: "none" };
+        }
+        if (results.length > 0) {
+          // Refused: it can only ask for a command (e.g. GET _cluster/health)
+          return { activeTools: ["askEngineerToRun"] };
+        }
         if (stepNumber === 0 && wantsPostMortem) {
           return { toolChoice: { type: "tool", toolName: "writePostMortem" } };
         }
