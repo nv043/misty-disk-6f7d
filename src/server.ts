@@ -198,8 +198,8 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
         lastEngineerText(this.messages)
       ) && !postMortemAlreadyCalled(this.messages);
     const result = streamText({
-      model: workersai("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
-      //model: workersai("@cf/openai/gpt-oss-120b", {
+      //model: workersai("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+      model: workersai("@cf/openai/gpt-oss-120b", {
       //model: workersai("@cf/meta/llama-3.1-8b-instruct", {
         sessionAffinity: this.sessionAffinity
       }),
@@ -221,10 +221,10 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
                 "Your interpretation of the PREVIOUS command's output: the key numbers and what they mean. Leave empty for the first command."
               ),
             facts: z
-              .string()
+              .union([z.string(), z.array(z.string())])
               .optional()
               .describe(
-                "NEW durable facts learned from the previous output, one per line. E.g. 'Cluster should have 3 nodes, only 2 present' or 'metrics-2026.12.12: both primaries unassigned, NODE_LEFT, 0 replicas'"
+                "NEW durable facts learned from the previous output. E.g. 'Cluster should have 3 nodes, only 2 present' or 'metrics-2026.12.12: both primaries unassigned, NODE_LEFT, 0 replicas'"
               ),
             hypothesis: z
               .string()
@@ -298,15 +298,15 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
         for (const call of toolCalls) {
           console.log("[tool call]", call.toolName, JSON.stringify(call.input));
           if (call.toolName === "askEngineerToRun") {
-            const input = call.input as {
-              command?: string;
-              facts?: string;
-              hypothesis?: string;
-            };
-            const newFacts = (input.facts ?? "")
-              .split("\n")
-              .map((f) => f.replace(/^[-*]\s*/, "").trim())
-              .filter(Boolean);
+          const input = call.input as {
+            command?: string;
+            facts?: string | string[];
+            hypothesis?: string;
+          };
+          const rawFacts = Array.isArray(input.facts) ? input.facts : (input.facts ?? "").split("\n");
+          const newFacts = rawFacts
+            .map((f) => f.replace(/^[-*]\s*/, "").trim())
+            .filter(Boolean);
             this.setState({
               ...this.state,
               facts: [...new Set([...this.state.facts, ...newFacts])].slice(-30),
