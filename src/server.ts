@@ -221,10 +221,10 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
                 "Your interpretation of the PREVIOUS command's output: the key numbers and what they mean. Leave empty for the first command."
               ),
             facts: z
-              .union([z.string(), z.array(z.string())])
+              .union([z.string(), z.array(z.string()), z.record(z.string(), z.unknown())])
               .optional()
               .describe(
-                "NEW durable facts learned from the previous output. E.g. 'Cluster should have 3 nodes, only 2 present' or 'metrics-2026.12.12: both primaries unassigned, NODE_LEFT, 0 replicas'"
+                "NEW durable facts learned from the previous output. Omit this field when there are none (e.g. on the first command). E.g. 'Cluster should have 3 nodes, only 2 present' or 'metrics-2026.12.12: both primaries unassigned, NODE_LEFT, 0 replicas'"
               ),
             hypothesis: z
               .string()
@@ -300,12 +300,19 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
           if (call.toolName === "askEngineerToRun") {
           const input = call.input as {
             command?: string;
-            facts?: string | string[];
+            facts?: string | string[] | Record<string, unknown>;
             hypothesis?: string;
           };
-          const rawFacts = Array.isArray(input.facts) ? input.facts : (input.facts ?? "").split("\n");
+          const f = input.facts;
+          const rawFacts = Array.isArray(f)
+            ? f
+            : typeof f === "string"
+              ? f.split("\n")
+              : f && typeof f === "object"
+                ? Object.values(f).map(String)
+                : [];
           const newFacts = rawFacts
-            .map((f) => f.replace(/^[-*]\s*/, "").trim())
+            .map((x) => x.replace(/^[-*]\s*/, "").trim())
             .filter(Boolean);
             this.setState({
               ...this.state,
