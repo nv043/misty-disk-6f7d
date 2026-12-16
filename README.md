@@ -4,7 +4,7 @@ An AI assistant for engineers who get paged about an Elasticsearch cluster. You 
 
 Built on Cloudflare with the Agents SDK, Workers AI (gpt-oss-120b), Durable Objects and Workflows.
 
-**Try it without a broken cluster:** see [Demo scenarios](#demo-scenarios) below.
+**Live demo:** https://misty-disk-6f7d.shy-flower-2c4f.workers.dev/ (pick a scenario from ▶ Play a demo)
 
 ---
 
