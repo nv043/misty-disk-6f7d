@@ -1,0 +1,5 @@
+index           shard type stage source_node target_node bytes_percent time
+logs-2026.12.12 0     peer index es-data-1   es-data-3   61.4%         2.1m
+logs-2026.12.12 2     peer index es-data-2   es-data-3   58.9%         2.1m
+logs-2026.12.12 4     peer index es-data-1   es-data-3   64.0%         2.0m
+orders          0     peer index es-data-2   es-data-3   88.2%         1.4m

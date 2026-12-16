@@ -1,0 +1,7 @@
+index               health pri rep docs.count
+app-logs-2026.12.09 yellow   1   1      48213
+app-logs-2026.12.10 yellow   1   1      55902
+app-logs-2026.12.11 yellow   1   1      51377
+app-logs-2026.12.12 yellow   1   1      49120
+app-logs-2026.12.13 yellow   1   1      61877
+app-logs-2026.12.14 yellow   1   1      23340

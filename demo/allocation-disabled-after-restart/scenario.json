@@ -1,0 +1,78 @@
+{
+  "title": "Still yellow after a rolling restart",
+  "opening": "We finished a rolling restart about an hour ago and prod-search is still yellow. All the nodes are back.",
+  "responses": [
+    {
+      "match": "allocation/explain",
+      "file": "05-allocation-explain.json"
+    },
+    {
+      "match": "_cluster/health",
+      "before": "01-cluster-health.json",
+      "after": [
+        "08-cluster-health-recovering.json",
+        "10-cluster-health-green.json"
+      ]
+    },
+    {
+      "match": "^PUT\\s+_cluster/settings[\\s\\S]*transient",
+      "file": "12-put-cluster-settings-transient-ack.txt",
+      "fixes": true
+    },
+    {
+      "match": "^PUT\\s+_cluster/settings",
+      "file": "07-put-cluster-settings-ack.json",
+      "fixes": true
+    },
+    {
+      "match": "_cluster/settings",
+      "before": "06-cluster-settings.json",
+      "after": "11-cluster-settings-after.json"
+    },
+    {
+      "match": "_nodes",
+      "file": "13-nodes-settings.json"
+    },
+    {
+      "match": "elasticsearch\\.yml|systemctl cat|grep",
+      "file": "14-grep-no-match.txt"
+    },
+    {
+      "match": "_cat/nodes",
+      "file": "02-cat-nodes.txt"
+    },
+    {
+      "match": "_cat/indices",
+      "file": "03-cat-indices-yellow.txt"
+    },
+    {
+      "match": "_cat/shards",
+      "file": "04-cat-shards-products.txt"
+    },
+    {
+      "match": "_cat/recovery",
+      "file": "09-cat-recovery.txt"
+    }
+  ],
+  "answers": [
+    {
+      "match": "how many (data )?nodes|expected (number of )?nodes|nodes should",
+      "reply": "3 nodes: es-node-1, es-node-2 and es-node-3. All three are back."
+    },
+    {
+      "match": "deployed|kubernetes|eck|systemd|vm",
+      "reply": "VMs with systemd."
+    },
+    {
+      "match": "restart (procedure|steps|runbook|process)|how did you restart|followed|re-?enable",
+      "reply": "We followed the usual rolling restart runbook, I think. I'm not 100% sure every step got done at the end."
+    },
+    {
+      "match": "safe|risk",
+      "reply": "OK, understood. Go ahead."
+    }
+  ],
+  "defaultReply": "I'm not sure. What should I check next?",
+  "unknownCommand": "I don't have output for that one. Can we check something else?",
+  "finale": "It's green now. Can you write up a post-mortem?"
+}

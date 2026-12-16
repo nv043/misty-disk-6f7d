@@ -1,0 +1,28 @@
+{
+  "index" : "app-logs-2026.12.14",
+  "shard" : 0,
+  "primary" : false,
+  "current_state" : "unassigned",
+  "unassigned_info" : {
+    "reason" : "INDEX_CREATED",
+    "at" : "2026-12-14T00:00:03.112Z",
+    "last_allocation_status" : "no_attempt"
+  },
+  "can_allocate" : "no",
+  "allocate_explanation" : "Elasticsearch isn't allowed to allocate this shard to any of the nodes in the cluster. Choose a node to which you expect this shard to be allocated, find this node in the node-by-node explanation, and address the reasons which prevent Elasticsearch from allocating this shard there.",
+  "node_allocation_decisions" : [
+    {
+      "node_id" : "kD9xQ2mT5vW8yA1bC4eF7g",
+      "node_name" : "es-dev-1",
+      "transport_address" : "10.244.0.9:9300",
+      "node_decision" : "no",
+      "deciders" : [
+        {
+          "decider" : "same_shard",
+          "decision" : "NO",
+          "explanation" : "a copy of this shard is already allocated to this node [[app-logs-2026.12.14][0], node[kD9xQ2mT5vW8yA1bC4eF7g], [P], s[STARTED], a[id=Pq3rS6tU9vX2yZ5aB8cD1e]]"
+        }
+      ]
+    }
+  ]
+}

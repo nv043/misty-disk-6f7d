@@ -1,0 +1,57 @@
+{
+  "index" : "products",
+  "shard" : 0,
+  "primary" : false,
+  "current_state" : "unassigned",
+  "unassigned_info" : {
+    "reason" : "NODE_LEFT",
+    "at" : "2026-12-14T15:48:21.907Z",
+    "details" : "node_left [Tb7wQe2RkL0sVn5Hy8Jx4A]",
+    "last_allocation_status" : "no_attempt"
+  },
+  "can_allocate" : "no",
+  "allocate_explanation" : "Elasticsearch isn't allowed to allocate this shard to any of the nodes in the cluster. Choose a node to which you expect this shard to be allocated, find this node in the node-by-node explanation, and address the reasons which prevent Elasticsearch from allocating this shard there.",
+  "node_allocation_decisions" : [
+    {
+      "node_name" : "es-node-1",
+      "node_decision" : "no",
+      "deciders" : [
+        {
+          "decider" : "enable",
+          "decision" : "NO",
+          "explanation" : "replica allocations are forbidden due to cluster setting [cluster.routing.allocation.enable=primaries]"
+        },
+        {
+          "decider" : "same_shard",
+          "decision" : "NO",
+          "explanation" : "a copy of this shard is already allocated to this node [[products][0], node[Hq4mZs9PcV1nXe6Bt3Lk8w], [P], s[STARTED], a[id=Wm2kRt5Ny8Qa1Lp4Cz7Hv0]]"
+        }
+      ]
+    },
+    {
+      "node_name" : "es-node-2",
+      "node_decision" : "no",
+      "deciders" : [
+        {
+          "decider" : "enable",
+          "decision" : "NO",
+          "explanation" : "replica allocations are forbidden due to cluster setting [cluster.routing.allocation.enable=primaries]"
+        }
+      ]
+    },
+    {
+      "node_name" : "es-node-3",
+      "node_decision" : "no",
+      "store" : {
+        "matching_size_in_bytes" : 3221225472
+      },
+      "deciders" : [
+        {
+          "decider" : "enable",
+          "decision" : "NO",
+          "explanation" : "replica allocations are forbidden due to cluster setting [cluster.routing.allocation.enable=primaries]"
+        }
+      ]
+    }
+  ]
+}

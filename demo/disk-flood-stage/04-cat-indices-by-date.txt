@@ -1,0 +1,9 @@
+index              health pri rep docs.count store.size creation.date.string
+weblogs-2026.09.17 green    1   1   41022310     15.1gb 2026-09-17T00:00:01.204Z
+weblogs-2026.09.18 green    1   1   40817752     15.0gb 2026-09-18T00:00:01.118Z
+weblogs-2026.09.19 green    1   1   39954021     14.7gb 2026-09-19T00:00:00.987Z
+...
+weblogs-2026.12.12 green    1   1   44120874     16.2gb 2026-12-12T00:00:01.331Z
+weblogs-2026.12.13 green    1   1   45317709     16.7gb 2026-12-13T00:00:01.077Z
+weblogs-2026.12.14 green    1   1   28843316     10.6gb 2026-12-14T00:00:00.912Z
+(89 indices total, oldest 2026-09-17)

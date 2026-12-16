@@ -1,0 +1,31 @@
+{
+  "note" : "No shard was specified in the explain API request, so this response explains a randomly chosen unassigned shard.",
+  "index" : "users",
+  "shard" : 0,
+  "primary" : false,
+  "current_state" : "unassigned",
+  "unassigned_info" : {
+    "reason" : "NODE_LEFT",
+    "at" : "2026-12-12T09:31:07.412Z",
+    "details" : "node_left [Qm3vXr8kT2a9bLw0YpZc1A]",
+    "last_allocation_status" : "no_attempt"
+  },
+  "can_allocate" : "throttled",
+  "allocate_explanation" : "Elasticsearch is currently busy with other activities. It expects to be able to allocate this shard when those activities finish. Please wait.",
+  "node_allocation_decisions" : [
+    {
+      "node_name" : "es-data-3",
+      "node_decision" : "throttled",
+      "deciders" : [
+        { "decider" : "throttling", "decision" : "THROTTLE", "explanation" : "reached the limit of incoming shard recoveries [2], cluster setting [cluster.routing.allocation.node_concurrent_incoming_recoveries=2] (can also be set via [cluster.routing.allocation.node_concurrent_recoveries])" }
+      ]
+    },
+    {
+      "node_name" : "es-data-1",
+      "node_decision" : "no",
+      "deciders" : [
+        { "decider" : "same_shard", "decision" : "NO", "explanation" : "a copy of this shard is already allocated to this node [[users][0], node[a8Kd2LpQRm6xYt0vWnB3sg], [P], s[STARTED]]" }
+      ]
+    }
+  ]
+}

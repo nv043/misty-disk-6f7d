@@ -1,0 +1,80 @@
+{
+  "title": "Writes failing on a green cluster",
+  "opening": "Logstash is failing to write to elastic, but the cluster says green. Here's the error:",
+  "openingFile": "00-logstash-error.txt",
+  "responses": [
+    {
+      "match": "^DELETE",
+      "file": "07-delete-old-indices-ack.json",
+      "fixes": true
+    },
+    {
+      "match": "^PUT\\s+_ilm/policy",
+      "file": "11-put-ilm-policy-ack.json"
+    },
+    {
+      "match": "^PUT\\s+_index_template",
+      "file": "12-put-template-ack.json"
+    },
+    {
+      "match": "_ilm",
+      "file": "05-ilm-explain.json"
+    },
+    {
+      "match": "_index_template|_template",
+      "file": "06-index-template.json"
+    },
+    {
+      "match": "^PUT\\s+\\S*settings",
+      "file": "14-put-settings-ack.json"
+    },
+    {
+      "match": "_cluster/settings",
+      "file": "13-cluster-settings-disk.json"
+    },
+    {
+      "match": "_cluster/health",
+      "file": "01-cluster-health.json"
+    },
+    {
+      "match": "_cat/allocation",
+      "before": "02-cat-allocation.txt",
+      "after": "08-cat-allocation-after.txt"
+    },
+    {
+      "match": "_cat/indices",
+      "file": "04-cat-indices-by-date.txt"
+    },
+    {
+      "match": "_settings|blocks",
+      "before": "03-index-settings-blocks.json",
+      "after": "09-index-settings-after.json"
+    },
+    {
+      "match": "logstash|journalctl|docker logs|kubectl logs|tail",
+      "after": "10-logstash-recovered.txt",
+      "before": "00-logstash-error.txt"
+    }
+  ],
+  "answers": [
+    {
+      "match": "retention|how long|how many days|keep|delete|snapshot",
+      "reply": "We only need 60 days of weblogs, and we don't need snapshots of anything older."
+    },
+    {
+      "match": "how many (data )?nodes|expected (number of )?nodes|nodes should",
+      "reply": "3 data nodes, all of them are up."
+    },
+    {
+      "match": "deployed|kubernetes|eck|systemd|vm",
+      "reply": "VMs with systemd."
+    },
+    {
+      "match": "remove the block|read.?only|unblock",
+      "reply": "OK. What do you suggest instead?"
+    }
+  ],
+  "defaultReply": "I'm not sure. What should I check next?",
+  "unknownCommand": "I don't have output for that one. Can we check something else?",
+  "finale": "Logstash is writing again. Can you write up a post-mortem?"
+}

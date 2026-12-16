@@ -1,0 +1,74 @@
+{
+  "title": "Yellow for days: single-node dev cluster",
+  "opening": "Our dev elastic cluster has been yellow for days, can you help?",
+  "responses": [
+    {
+      "match": "allocation/explain",
+      "file": "05-allocation-explain.json"
+    },
+    {
+      "match": "_cluster/health",
+      "before": "01-cluster-health.json",
+      "after": "10-cluster-health-green.json"
+    },
+    {
+      "match": "^PUT\\s+_index_template",
+      "file": "09-put-template-ack.json"
+    },
+    {
+      "match": "^PUT\\s+_template",
+      "file": "14-put-legacy-template-ack.txt"
+    },
+    {
+      "match": "^PUT\\s+(app-logs|_all|\\*)[^\\s]*/_settings",
+      "file": "08-put-settings-ack.json",
+      "fixes": true
+    },
+    {
+      "match": "_index_template|_template",
+      "file": "07-index-template.json"
+    },
+    {
+      "match": "_cluster/settings",
+      "file": "11-cluster-settings.json"
+    },
+    {
+      "match": "_settings",
+      "before": "12-index-settings-before.json",
+      "after": "13-index-settings-after.json"
+    },
+    {
+      "match": "_cat/indices",
+      "file": "02-cat-indices-yellow.txt"
+    },
+    {
+      "match": "_cat/shards",
+      "file": "03-cat-shards.txt"
+    },
+    {
+      "match": "_cat/allocation",
+      "file": "04-cat-allocation.txt"
+    },
+    {
+      "match": "_cat/nodes",
+      "file": "06-cat-nodes.txt"
+    }
+  ],
+  "answers": [
+    {
+      "match": "how many (data )?nodes|expected (number of )?nodes|nodes should|more than one node|only one node",
+      "reply": "Just one node. It's a small dev cluster, that's expected."
+    },
+    {
+      "match": "deployed|kubernetes|eck|systemd|docker",
+      "reply": "It's a single Docker container on a dev VM."
+    },
+    {
+      "match": "production|important|redundan|high availability|need replicas",
+      "reply": "It's dev only. We don't need redundancy, the data can be re-ingested."
+    }
+  ],
+  "defaultReply": "I'm not sure. What should I check next?",
+  "unknownCommand": "I don't have output for that one. Can we check something else?",
+  "finale": "Great, it's green. Can you write up a short post-mortem?"
+}

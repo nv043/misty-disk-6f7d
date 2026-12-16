@@ -1,0 +1,14 @@
+index              shard prirep state      node unassigned.reason
+metrics-2026.12.12 0     p      UNASSIGNED      NODE_LEFT
+metrics-2026.12.12 1     p      UNASSIGNED      NODE_LEFT
+logs-2026.12.12    0     r      UNASSIGNED      NODE_LEFT
+logs-2026.12.12    2     r      UNASSIGNED      NODE_LEFT
+logs-2026.12.12    4     r      UNASSIGNED      NODE_LEFT
+logs-2026.12.11    1     r      UNASSIGNED      NODE_LEFT
+logs-2026.12.11    3     r      UNASSIGNED      NODE_LEFT
+logs-2026.12.10    5     r      UNASSIGNED      NODE_LEFT
+orders             0     r      UNASSIGNED      NODE_LEFT
+orders             1     r      UNASSIGNED      NODE_LEFT
+users              0     r      UNASSIGNED      NODE_LEFT
+audit-2026.12      1     r      UNASSIGNED      NODE_LEFT
+(70 other shards STARTED, not shown)

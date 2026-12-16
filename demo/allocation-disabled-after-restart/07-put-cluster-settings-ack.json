@@ -1,0 +1,13 @@
+{
+  "acknowledged" : true,
+  "persistent" : {
+    "cluster" : {
+      "routing" : {
+        "allocation" : {
+          "enable" : null
+        }
+      }
+    }
+  },
+  "transient" : { }
+}

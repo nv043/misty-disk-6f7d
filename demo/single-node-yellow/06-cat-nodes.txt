@@ -1,0 +1,2 @@
+ip         heap.percent ram.percent cpu load_1m load_5m load_15m node.role   master name
+10.244.0.9           41          68   3    0.22    0.19    0.17 cdfhilmrstw *      es-dev-1

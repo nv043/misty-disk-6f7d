@@ -1,0 +1,11 @@
+index              health pri rep docs.count
+metrics-2026.12.12 red      2   0
+logs-2026.12.12    yellow   5   1   38211904
+logs-2026.12.11    yellow   5   1   41092377
+logs-2026.12.10    yellow   5   1   40518822
+orders             yellow   3   1    2210978
+users              yellow   1   1      48213
+audit-2026.12      yellow   2   1     387216
+logs-2026.12.09    green    5   1   39874015
+logs-2026.12.08    green    5   1   40211566
+(4 more green indices)

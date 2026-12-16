@@ -1,0 +1,2 @@
+index              health pri rep docs.count
+metrics-2026.12.12 red      2   0

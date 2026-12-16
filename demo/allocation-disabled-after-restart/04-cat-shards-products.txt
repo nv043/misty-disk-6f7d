@@ -1,0 +1,11 @@
+index    shard prirep state      node      unassigned.reason
+products 0     p      STARTED    es-node-1
+products 0     r      UNASSIGNED           NODE_LEFT
+products 1     p      STARTED    es-node-2
+products 1     r      STARTED    es-node-1
+products 2     p      STARTED    es-node-1
+products 2     r      UNASSIGNED           NODE_LEFT
+products 3     p      STARTED    es-node-2
+products 3     r      UNASSIGNED           NODE_LEFT
+products 4     p      STARTED    es-node-1
+products 4     r      STARTED    es-node-2

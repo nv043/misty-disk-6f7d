@@ -1,0 +1,12 @@
+{
+  "metrics-2026.12.12" : {
+    "settings" : {
+      "index" : {
+        "number_of_shards" : "2",
+        "number_of_replicas" : "0",
+        "provided_name" : "metrics-2026.12.12",
+        "creation_date" : "1765497600412"
+      }
+    }
+  }
+}

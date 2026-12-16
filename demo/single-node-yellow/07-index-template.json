@@ -1,0 +1,20 @@
+{
+  "index_templates" : [
+    {
+      "name" : "app-logs",
+      "index_template" : {
+        "index_patterns" : [ "app-logs-*" ],
+        "template" : {
+          "settings" : {
+            "index" : {
+              "number_of_shards" : "1",
+              "number_of_replicas" : "1"
+            }
+          }
+        },
+        "composed_of" : [ ],
+        "priority" : 100
+      }
+    }
+  ]
+}

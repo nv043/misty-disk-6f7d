@@ -1,0 +1,3 @@
+shards shards.undesired write_load.forecast disk.indices.forecast disk.indices disk.used disk.avail disk.total disk.percent host       ip         node     node.role
+     6                0                  0.0                 1.2gb        1.2gb    14.8gb     85.2gb    100gb           14 10.244.0.9 10.244.0.9 es-dev-1 cdfhilmrstw
+     6                                                                                                                                     UNASSIGNED

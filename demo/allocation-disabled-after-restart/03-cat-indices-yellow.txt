@@ -1,0 +1,5 @@
+index              health pri rep docs.count
+products           yellow   5   1    1840221
+orders-2026.12     yellow   3   1     912034
+customers          yellow   2   1     408113
+search-analytics   yellow   3   1    5521980

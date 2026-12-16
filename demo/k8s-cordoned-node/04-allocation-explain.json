@@ -1,0 +1,30 @@
+{
+  "index" : "metrics-2026.12.12",
+  "shard" : 0,
+  "primary" : true,
+  "current_state" : "unassigned",
+  "unassigned_info" : {
+    "reason" : "NODE_LEFT",
+    "at" : "2026-12-12T09:31:07.412Z",
+    "details" : "node_left [Qm3vXr8kT2a9bLw0YpZc1A]",
+    "last_allocation_status" : "no_valid_shard_copy"
+  },
+  "can_allocate" : "no_valid_shard_copy",
+  "allocate_explanation" : "Elasticsearch can't allocate this shard because there are no copies of its data in the cluster. Elasticsearch will allocate this shard when a node containing a good copy of its data joins the cluster. If no such node is available, restore this index from a recent snapshot.",
+  "node_allocation_decisions" : [
+    {
+      "node_id" : "a8Kd2LpQRm6xYt0vWnB3sg",
+      "node_name" : "es-data-1",
+      "transport_address" : "10.244.1.17:9300",
+      "node_decision" : "no",
+      "store" : { "found" : false }
+    },
+    {
+      "node_id" : "Zr5TnHq1SeO4uJc7Ikx9Fw",
+      "node_name" : "es-data-2",
+      "transport_address" : "10.244.2.23:9300",
+      "node_decision" : "no",
+      "store" : { "found" : false }
+    }
+  ]
+}

@@ -4,6 +4,8 @@ import { useAgentChat } from "@cloudflare/ai-chat/react";
 import { getToolName, isToolUIPart, type UIMessage } from "ai";
 import type { MCPServersState } from "agents";
 import type { ChatAgent, Incident, PostMortem } from "./server";
+import { useDemoPlayer, DemoPicker, DemoBanner } from "./demo-player";
+import { normalizeCommand } from "./incident-helpers";
 import {
   Badge,
   Button,
@@ -127,20 +129,16 @@ function findPendingCommand(messages: UIMessage[]) {
   );
 }
 
-function normalizeCommand(cmd: string): string {
-  return cmd.replace(
-    /^(GET|POST|PUT|DELETE|HEAD)\s+\/?(cat|cluster|nodes|tasks|snapshot|ilm|index_template|security|license|ingest)\b/i,
-    (_m, method, api) => `${method.toUpperCase()} _${api}`
-  );
-}
 
 function CommandCard({ part }: { part: ToolPart }) {
-  const { analysis = "", command: rawCommand = "", reason = "" } = (part.input ?? {}) as {
-    analysis?: string;
+  const { analysis = "", command: rawCommand = "", reason = "", body } = (part.input ?? {}) as {
+    analysis?: string | null;
     command?: string;
-    reason?: string;
+    reason?: string | null;
+    body?: Record<string, unknown> | null;
   };
-  const command = normalizeCommand(rawCommand);
+  const command =
+    normalizeCommand(rawCommand) + (body ? `\n${JSON.stringify(body, null, 2)}` : "");
   const reply =
     part.state === "output-available"
       ? ((part.output as { engineerReply?: string })?.engineerReply ?? "")
@@ -513,6 +511,23 @@ function Chat() {
 
   const pendingCommand = findPendingCommand(messages);
   const isStreaming = status === "streaming" || status === "submitted";
+  const sendText = useCallback(
+    (text: string) => sendMessage({ role: "user", parts: [{ type: "text", text }] }),
+    [sendMessage]
+  );
+  const resetChat = useCallback(() => {
+    clearHistory();
+    agent.stub.resetIncident();
+  }, [clearHistory, agent]);
+
+  const demo = useDemoPlayer({
+    messages,
+    isStreaming,
+    postMortemStatus: incident?.postMortem?.status,
+    sendText,
+    addToolOutput,
+    resetChat
+  });
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -583,6 +598,7 @@ function Chat() {
   const send = useCallback(async () => {
     const text = input.trim();
     if ((!text && attachments.length === 0) || isStreaming) return;
+    if (demo.scenario && demo.phase === "running") demo.pause();
     setInput("");
 
     const parts: Array<
@@ -615,8 +631,7 @@ function Chat() {
 
     sendMessage({ role: "user", parts });
     if (textareaRef.current) textareaRef.current.style.height = "auto";
-  }, [input, attachments, isStreaming, sendMessage, messages, addToolOutput]);
-
+  }, [input, attachments, isStreaming, sendMessage, messages, addToolOutput, demo]);
   return (
     <div
       className="flex flex-col h-screen bg-kumo-elevated relative"
@@ -667,6 +682,7 @@ function Chat() {
                 aria-label="Toggle debug mode"
               />
             </div>
+            <DemoPicker demo={demo} disabled={!connected || isStreaming} />
             <ThemeToggle />
             <div className="relative" ref={mcpPanelRef}>
               <Button
@@ -839,8 +855,8 @@ function Chat() {
               variant="secondary"
               icon={<TrashIcon size={16} />}
               onClick={() => {
-                clearHistory();
-                agent.stub.resetIncident();
+                demo.stop();
+                resetChat();
               }}
             >
               Clear
@@ -855,7 +871,7 @@ function Chat() {
           {messages.length === 0 && (
             <Empty
               icon={<ChatCircleDotsIcon size={32} />}
-              title="Start a conversation"
+              title="Start a conversation, or pick > Play a demo"
               contents={
                 <div className="flex flex-wrap justify-center gap-2">
                   {[
@@ -1006,6 +1022,9 @@ function Chat() {
 
       {/* Input */}
       <div className="border-t border-kumo-line bg-kumo-base">
+        <div className="px-5 pt-3">
+          <DemoBanner demo={demo} />
+        </div>
         <form
           onSubmit={(e) => {
             e.preventDefault();

@@ -1,0 +1,25 @@
+Name:             es-data-3
+Namespace:        elastic
+Node:             <none>
+Labels:           app=elasticsearch
+                  statefulset.kubernetes.io/pod-name=es-data-3
+Status:           Pending
+IP:
+Controlled By:    StatefulSet/es-data
+Containers:
+  elasticsearch:
+    Image:      docker.elastic.co/elasticsearch/elasticsearch:8.19.26
+    Requests:   cpu: 1, memory: 4Gi
+    Mounts:
+      /usr/share/elasticsearch/data from data (rw)
+Conditions:
+  Type           Status
+  PodScheduled   False
+Volumes:
+  data:
+    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:  data-es-data-3
+Events:
+  Type     Reason            Age                     From               Message
+  ----     ------            ----                    ----               -------
+  Warning  FailedScheduling  2m14s (x82 over 6h43m)  default-scheduler  0/4 nodes are available: 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }, 1 node(s) had untolerated taint {node.kubernetes.io/unschedulable: }, 2 node(s) had volume node affinity conflict. preemption: 0/4 nodes are available: 4 Preemption is not helpful for scheduling.

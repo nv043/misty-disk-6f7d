@@ -1,0 +1,3 @@
+index              shard prirep state      node unassigned.reason
+metrics-2026.12.12 0     p      UNASSIGNED      NODE_LEFT
+metrics-2026.12.12 1     p      UNASSIGNED      NODE_LEFT

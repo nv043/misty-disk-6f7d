@@ -1,0 +1,12 @@
+{
+  "indices" : {
+    "weblogs-2026.12.14" : {
+      "index" : "weblogs-2026.12.14",
+      "managed" : false
+    },
+    "weblogs-2026.09.17" : {
+      "index" : "weblogs-2026.09.17",
+      "managed" : false
+    }
+  }
+}

@@ -1,0 +1,4 @@
+shards disk.indices disk.used disk.avail disk.total disk.percent host       ip         node
+    44      322.7gb   336.1gb   163.9gb    500gb             67 10.30.0.12 10.30.0.12 es-data-b
+    44      309.4gb   322.5gb   177.5gb    500gb             64 10.30.0.11 10.30.0.11 es-data-a
+    44      301.8gb   314.6gb   185.4gb    500gb             63 10.30.0.13 10.30.0.13 es-data-c

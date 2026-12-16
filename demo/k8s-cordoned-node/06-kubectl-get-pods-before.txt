@@ -1,0 +1,6 @@
+NAME                          READY   STATUS    RESTARTS   AGE
+es-data-1                     1/1     Running   0          12d
+es-data-2                     1/1     Running   0          12d
+es-data-3                     0/1     Pending   0          6h43m
+es-exporter-6f8b9c7d4-kq2lp   1/1     Running   0          12d
+kibana-7d9f8c6b5-x2mpl        1/1     Running   0          12d

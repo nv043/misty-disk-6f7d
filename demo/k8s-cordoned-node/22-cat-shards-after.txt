@@ -1,0 +1,10 @@
+index              shard prirep state        node      unassigned.reason
+metrics-2026.12.12 0     p      STARTED      es-data-3
+metrics-2026.12.12 1     p      STARTED      es-data-3
+logs-2026.12.12    0     r      INITIALIZING es-data-3
+logs-2026.12.12    2     r      INITIALIZING es-data-3
+logs-2026.12.12    4     r      INITIALIZING es-data-3
+orders             0     r      INITIALIZING es-data-3
+users              0     r      UNASSIGNED             NODE_LEFT
+audit-2026.12      1     r      UNASSIGNED             NODE_LEFT
+(the rest STARTED, not shown)

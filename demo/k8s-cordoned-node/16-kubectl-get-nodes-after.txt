@@ -1,0 +1,5 @@
+NAME                STATUS   ROLES           AGE   VERSION
+k8s-control-plane   Ready    control-plane   41d   v1.33.1
+worker-1            Ready    <none>          41d   v1.33.1
+worker-2            Ready    <none>          41d   v1.33.1
+worker-3            Ready    <none>          41d   v1.33.1

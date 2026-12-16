@@ -1,0 +1,4 @@
+#! Legacy index templates are deprecated in favor of composable templates.
+{
+  "acknowledged" : true
+}

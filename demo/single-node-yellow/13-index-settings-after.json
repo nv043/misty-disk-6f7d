@@ -1,0 +1,8 @@
+{
+  "app-logs-2026.12.09" : { "settings" : { "index" : { "number_of_replicas" : "0" } } },
+  "app-logs-2026.12.10" : { "settings" : { "index" : { "number_of_replicas" : "0" } } },
+  "app-logs-2026.12.11" : { "settings" : { "index" : { "number_of_replicas" : "0" } } },
+  "app-logs-2026.12.12" : { "settings" : { "index" : { "number_of_replicas" : "0" } } },
+  "app-logs-2026.12.13" : { "settings" : { "index" : { "number_of_replicas" : "0" } } },
+  "app-logs-2026.12.14" : { "settings" : { "index" : { "number_of_replicas" : "0" } } }
+}

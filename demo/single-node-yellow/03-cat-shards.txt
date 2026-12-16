@@ -1,0 +1,13 @@
+index               shard prirep state      node     unassigned.reason
+app-logs-2026.12.09 0     p      STARTED    es-dev-1
+app-logs-2026.12.09 0     r      UNASSIGNED          INDEX_CREATED
+app-logs-2026.12.10 0     p      STARTED    es-dev-1
+app-logs-2026.12.10 0     r      UNASSIGNED          INDEX_CREATED
+app-logs-2026.12.11 0     p      STARTED    es-dev-1
+app-logs-2026.12.11 0     r      UNASSIGNED          INDEX_CREATED
+app-logs-2026.12.12 0     p      STARTED    es-dev-1
+app-logs-2026.12.12 0     r      UNASSIGNED          INDEX_CREATED
+app-logs-2026.12.13 0     p      STARTED    es-dev-1
+app-logs-2026.12.13 0     r      UNASSIGNED          INDEX_CREATED
+app-logs-2026.12.14 0     p      STARTED    es-dev-1
+app-logs-2026.12.14 0     r      UNASSIGNED          INDEX_CREATED

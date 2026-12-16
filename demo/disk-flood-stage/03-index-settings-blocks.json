@@ -1,0 +1,7 @@
+{
+  "weblogs-2026.12.14" : {
+    "settings" : {
+      "index.blocks.read_only_allow_delete" : "true"
+    }
+  }
+}

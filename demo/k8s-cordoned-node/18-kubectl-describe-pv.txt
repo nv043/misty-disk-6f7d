@@ -1,0 +1,13 @@
+Name:              pvc-6f1e2c3a-9b7d-4e21-a8c4-3d5f0b9e7a12
+StorageClass:      local-path
+Status:            Bound
+Claim:             elastic/data-es-data-3
+Reclaim Policy:    Delete
+Access Modes:      RWO
+Capacity:          100Gi
+Node Affinity:
+  Required Terms:
+    Term 0:        kubernetes.io/hostname in [worker-3]
+Source:
+    Type:          HostPath (bare host directory volume)
+    Path:          /var/local-path-provisioner/pvc-6f1e2c3a-9b7d-4e21-a8c4-3d5f0b9e7a12_elastic_data-es-data-3

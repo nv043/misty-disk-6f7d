@@ -1,0 +1,7 @@
+{
+  "persistent" : {
+    "cluster.routing.allocation.enable" : "primaries",
+    "indices.recovery.max_bytes_per_sec" : "100mb"
+  },
+  "transient" : { }
+}

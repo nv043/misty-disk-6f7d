@@ -1,0 +1,4 @@
+id   ip          heap.percent ram.percent cpu load_1m load_5m load_15m node.role   master name
+a8Kd 10.244.1.17           66          93  14    0.88    0.52    0.39 cdfhilmrstw *      es-data-1
+Zr5T 10.244.2.23           73          95  18    1.02    0.61    0.47 cdfhilmrstw -      es-data-2
+Qm3v 10.244.3.12           38          71  41    1.94    0.71    0.28 cdfhilmrstw -      es-data-3

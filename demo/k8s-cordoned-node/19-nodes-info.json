@@ -1,0 +1,6 @@
+{
+  "nodes" : {
+    "a8Kd2LpQRm6xYt0vWnB3sg" : { "name" : "es-data-1", "transport_address" : "10.244.1.17:9300" },
+    "Zr5TnHq1SeO4uJc7Ikx9Fw" : { "name" : "es-data-2", "transport_address" : "10.244.2.23:9300" }
+  }
+}

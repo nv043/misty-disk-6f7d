@@ -1,0 +1,104 @@
+{
+  "title": "Red cluster: cordoned Kubernetes node",
+  "opening": "I got paged, the elastic cluster is red",
+  "responses": [
+    {
+      "match": "allocation/explain",
+      "before": "04-allocation-explain.json",
+      "after": "27-allocation-explain-throttled.json"
+    },
+    {
+      "match": "_cluster/health",
+      "before": "01-cluster-health-red.json",
+      "after": [
+        "13-cluster-health-yellow-recovering.json",
+        "15-cluster-health-green.json"
+      ]
+    },
+    {
+      "match": "_cluster/settings",
+      "file": "20-cluster-settings.json"
+    },
+    {
+      "match": "_settings",
+      "file": "17-index-settings-metrics.json"
+    },
+    {
+      "match": "_cat/indices[^\\s]*health=red",
+      "before": "02-cat-indices-red.txt",
+      "after": "24-cat-indices-red-after.txt"
+    },
+    {
+      "match": "_cat/indices",
+      "before": "25-cat-indices-all.txt",
+      "after": "26-cat-indices-all-after.txt"
+    },
+    {
+      "match": "_cat/shards/metrics",
+      "before": "03-cat-shards-metrics.txt",
+      "after": "23-cat-shards-metrics-after.txt"
+    },
+    {
+      "match": "_cat/shards",
+      "before": "21-cat-shards-unassigned.txt",
+      "after": "22-cat-shards-after.txt"
+    },
+    {
+      "match": "_cat/nodes",
+      "before": "05-cat-nodes-before.txt",
+      "after": "12-cat-nodes-after.txt"
+    },
+    {
+      "match": "^GET\\s+_nodes",
+      "file": "19-nodes-info.json"
+    },
+    {
+      "match": "_cat/recovery",
+      "file": "14-cat-recovery.txt"
+    },
+    {
+      "match": "uncordon",
+      "file": "10-kubectl-uncordon.txt",
+      "fixes": true
+    },
+    {
+      "match": "kubectl.*\\b(pvc?|persistentvolume(claim)?s?)\\b",
+      "file": "18-kubectl-describe-pv.txt"
+    },
+    {
+      "match": "kubectl.*describe\\s+(pod|po)\\b",
+      "file": "07-kubectl-describe-pod-es-data-3.txt"
+    },
+    {
+      "match": "kubectl.*describe\\s+(node|no)\\b",
+      "file": "09-kubectl-describe-node-worker-3.txt"
+    },
+    {
+      "match": "kubectl.*get\\s+(nodes|node|no)\\b",
+      "before": "08-kubectl-get-nodes-before.txt",
+      "after": "16-kubectl-get-nodes-after.txt"
+    },
+    {
+      "match": "kubectl.*get\\s+(pods|pod|po)\\b",
+      "before": "06-kubectl-get-pods-before.txt",
+      "after": "11-kubectl-get-pods-after.txt"
+    }
+  ],
+  "answers": [
+    {
+      "match": "how many (data )?nodes|expected (number of )?nodes|nodes should",
+      "reply": "It should have 3 data nodes: es-data-1, es-data-2 and es-data-3."
+    },
+    {
+      "match": "deployed|kubernetes|eck|systemd|elastic cloud",
+      "reply": "It runs on Kubernetes, as a StatefulSet in the elastic namespace."
+    },
+    {
+      "match": "on purpose|intentional|maintenance|why .*cordoned|who cordoned",
+      "reply": "Not that I know of. There's no maintenance on the calendar, so go ahead."
+    }
+  ],
+  "defaultReply": "I'm not sure. What should I check next?",
+  "unknownCommand": "I don't have output for that one. Can we check something else?",
+  "finale": "Looks good. Can you write up a post-mortem for this incident?"
+}

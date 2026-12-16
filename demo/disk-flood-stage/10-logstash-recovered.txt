@@ -1,0 +1,2 @@
+[2026-12-14T16:31:47,019][INFO ][logstash.outputs.elasticsearch][main][3f9a2c] Retrying individual bulk actions that failed or were rejected by the previous bulk request {:count=>125}
+[2026-12-14T16:31:52,204][INFO ][logstash.pipeline        ][main] Pipeline is processing events normally

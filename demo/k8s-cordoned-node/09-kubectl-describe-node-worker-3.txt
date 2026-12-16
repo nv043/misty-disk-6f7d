@@ -1,0 +1,20 @@
+Name:               worker-3
+Roles:              <none>
+Labels:             kubernetes.io/hostname=worker-3
+Taints:             node.kubernetes.io/unschedulable:NoSchedule
+Unschedulable:      true
+Conditions:
+  Type             Status  LastHeartbeatTime                 Reason                       Message
+  ----             ------  -----------------                 ------                       -------
+  MemoryPressure   False   Sat, 12 Dec 2026 16:13:02 +0000   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure     False   Sat, 12 Dec 2026 16:13:02 +0000   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  Ready            True    Sat, 12 Dec 2026 16:13:02 +0000   KubeletReady                 kubelet is posting ready status
+Non-terminated Pods:          (2 in total)
+  Namespace    Name                 Age
+  ---------    ----                 ---
+  kube-system  kube-proxy-7mxkq     41d
+  kube-system  kindnet-4sv2d        41d
+Events:
+  Type    Reason              Age    From     Message
+  ----    ------              ----   ----     -------
+  Normal  NodeNotSchedulable  6h44m  kubelet  Node worker-3 status is now: NodeNotSchedulable

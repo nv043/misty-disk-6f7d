@@ -1,0 +1,14 @@
+#! [transient settings removal] Updating cluster settings through transientSettings is deprecated. Use persistent settings instead.
+{
+  "acknowledged" : true,
+  "persistent" : { },
+  "transient" : {
+    "cluster" : {
+      "routing" : {
+        "allocation" : {
+          "enable" : "all"
+        }
+      }
+    }
+  }
+}

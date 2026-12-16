@@ -1,0 +1,4 @@
+ip          heap.percent ram.percent cpu load_1m load_5m load_15m node.role   master name      uptime
+10.20.1.11            58          88   6    0.62    0.58    0.55 cdfhilmrstw *      es-node-1 1.1h
+10.20.1.12            61          89   5    0.48    0.51    0.49 cdfhilmrstw -      es-node-2 1.2h
+10.20.1.13            22          71   2    0.15    0.31    0.44 cdfhilmrstw -      es-node-3 52m
