@@ -28,13 +28,20 @@ const REPLY_DELAY_MS = 2500; // time to read the agent's analysis before the rep
 const MAX_STEPS = 30; // safety stop if the agent goes in circles
 const MAX_FINALES = 2; // ask for the post-mortem again once if it was refused
 
-type PendingCommand = { toolCallId: string; input?: { command?: string; analysis?: string } };
+type PendingCommand = {
+  toolCallId: string;
+  input?: { command?: string; analysis?: string };
+};
 
 function findPendingCommand(messages: UIMessage[]): PendingCommand | undefined {
   const last = messages[messages.length - 1];
   if (last?.role !== "assistant") return undefined;
   for (const p of last.parts) {
-    if (isToolUIPart(p) && getToolName(p) === "askEngineerToRun" && p.state === "input-available") {
+    if (
+      isToolUIPart(p) &&
+      getToolName(p) === "askEngineerToRun" &&
+      p.state === "input-available"
+    ) {
       return p as unknown as PendingCommand;
     }
   }
@@ -43,7 +50,9 @@ function findPendingCommand(messages: UIMessage[]): PendingCommand | undefined {
 
 function awaitingApproval(messages: UIMessage[]): boolean {
   const last = messages[messages.length - 1];
-  return !!last?.parts.some((p) => isToolUIPart(p) && p.state === "approval-requested");
+  return !!last?.parts.some(
+    (p) => isToolUIPart(p) && p.state === "approval-requested"
+  );
 }
 
 // ── Hook ───────────────────────────────────────────────────────────────
@@ -58,7 +67,14 @@ export function useDemoPlayer(opts: {
   addToolOutput: (args: { toolCallId: string; output: unknown }) => void;
   resetChat: () => void;
 }) {
-  const { messages, isStreaming, postMortemStatus, sendText, addToolOutput, resetChat } = opts;
+  const {
+    messages,
+    isStreaming,
+    postMortemStatus,
+    sendText,
+    addToolOutput,
+    resetChat
+  } = opts;
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const [phase, setPhase] = useState<DemoPhase>("idle");
   const [paused, setPaused] = useState(false);
@@ -123,8 +139,13 @@ export function useDemoPlayer(opts: {
         const command = pending.input?.command ?? "";
         const answer = matchAnswer(scenario, r, pending.input?.analysis ?? "");
         const output = resolveOutput(scenario, r, command);
-        const reply = [answer, output ?? scenario.unknownCommand].filter(Boolean).join("\n\n");
-        addToolOutput({ toolCallId: pending.toolCallId, output: { engineerReply: reply } });
+        const reply = [answer, output ?? scenario.unknownCommand]
+          .filter(Boolean)
+          .join("\n\n");
+        addToolOutput({
+          toolCallId: pending.toolCallId,
+          output: { engineerReply: reply }
+        });
       }, REPLY_DELAY_MS);
       return () => clearTimeout(t);
     }
@@ -156,7 +177,16 @@ export function useDemoPlayer(opts: {
       sendText(reply ?? scenario.defaultReply);
     }, REPLY_DELAY_MS);
     return () => clearTimeout(t);
-  }, [scenario, phase, paused, isStreaming, messages, postMortemStatus, sendText, addToolOutput]);
+  }, [
+    scenario,
+    phase,
+    paused,
+    isStreaming,
+    messages,
+    postMortemStatus,
+    sendText,
+    addToolOutput
+  ]);
 
   return {
     scenario,
@@ -175,7 +205,13 @@ export function useDemoPlayer(opts: {
 type DemoPlayer = ReturnType<typeof useDemoPlayer>;
 
 // Scenario picker for the header
-export function DemoPicker({ demo, disabled }: { demo: DemoPlayer; disabled?: boolean }) {
+export function DemoPicker({
+  demo,
+  disabled
+}: {
+  demo: DemoPlayer;
+  disabled?: boolean;
+}) {
   return (
     <select
       aria-label="Play a demo scenario"
@@ -202,11 +238,19 @@ export function DemoBanner({ demo }: { demo: DemoPlayer }) {
   if (!demo.scenario) return null;
 
   let status: string;
-  if (demo.phase === "done") status = "Demo complete. The post-mortem is below.";
-  else if (demo.phase === "stuck") status = "The agent went in circles, so the demo stopped. You can take over in the chat.";
-  else if (demo.waitingForApproval) status = "👉 Your turn: approve the post-mortem card. That step is always a human decision.";
-  else if (demo.paused) status = "Paused. Type in the chat to take over, or resume.";
-  else status = "Playing the engineer: outputs are sent automatically. The agent's reasoning is live.";
+  if (demo.phase === "done")
+    status = "Demo complete. The post-mortem is below.";
+  else if (demo.phase === "stuck")
+    status =
+      "The agent went in circles, so the demo stopped. You can take over in the chat.";
+  else if (demo.waitingForApproval)
+    status =
+      "👉 Your turn: approve the post-mortem card. That step is always a human decision.";
+  else if (demo.paused)
+    status = "Paused. Type in the chat to take over, or resume.";
+  else
+    status =
+      "Playing the engineer: outputs are sent automatically. The agent's reasoning is live.";
 
   return (
     <Surface className="max-w-3xl mx-auto mb-2 px-4 py-2 rounded-xl ring ring-kumo-line flex items-center gap-3">

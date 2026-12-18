@@ -39,13 +39,19 @@ export type RunState = {
 };
 
 export function demoFile(scenarioId: string, name: string): string {
-  return DEMO_FILES[`../demo/${scenarioId}/${name}`] ?? `[missing demo file: ${name}]`;
+  return (
+    DEMO_FILES[`../demo/${scenarioId}/${name}`] ??
+    `[missing demo file: ${name}]`
+  );
 }
 
 export function parseScenarios(files: Record<string, string>): Scenario[] {
   return Object.entries(files)
     .filter(([path]) => path.endsWith("/scenario.json"))
-    .map(([path, text]) => ({ id: path.split("/")[2], ...JSON.parse(text) }) as Scenario)
+    .map(
+      ([path, text]) =>
+        ({ id: path.split("/")[2], ...JSON.parse(text) }) as Scenario
+    )
     .sort((a, b) => a.title.localeCompare(b.title));
 }
 
@@ -67,14 +73,20 @@ export function toList(ref: FileRef | undefined): string[] {
 
 // Which output file answers this command, honoring before/after-fix state.
 // Updates the run state (per-response counters, fixed flag).
-export function resolveFile(s: Scenario, run: RunState, command: string): string | null {
+export function resolveFile(
+  s: Scenario,
+  run: RunState,
+  command: string
+): string | null {
   // Match on the corrected command, so "PUT cluster/settings" still finds "_cluster/settings"
   const firstLine = normalizeCommand(command.trim()).split("\n")[0];
   for (let i = 0; i < s.responses.length; i++) {
     const r = s.responses[i];
     if (!new RegExp(r.match, "i").test(firstLine)) continue;
     const phase = run.fixed ? "after" : "before";
-    const files = toList(r.file ?? (run.fixed ? (r.after ?? r.before) : r.before));
+    const files = toList(
+      r.file ?? (run.fixed ? (r.after ?? r.before) : r.before)
+    );
     if (files.length === 0) continue;
     const key = `${i}:${phase}`;
     const n = run.counters[key] ?? 0;
@@ -86,7 +98,11 @@ export function resolveFile(s: Scenario, run: RunState, command: string): string
   return null;
 }
 
-export function resolveOutput(s: Scenario, run: RunState, command: string): string | null {
+export function resolveOutput(
+  s: Scenario,
+  run: RunState,
+  command: string
+): string | null {
   const name = resolveFile(s, run, command);
   return name === null ? null : demoFile(s.id, name);
 }
@@ -95,7 +111,8 @@ export function resolveOutput(s: Scenario, run: RunState, command: string): stri
 // (e.g. "please run GET _cluster/health"), find it so the player can "run" it.
 // Commands that were already run are skipped, so a closing summary that repeats
 // the fix doesn't get run again.
-const COMMAND_LINE = /^(GET|PUT|POST|DELETE|HEAD|kubectl|sudo|systemctl|journalctl|curl)\b/i;
+const COMMAND_LINE =
+  /^(GET|PUT|POST|DELETE|HEAD|kubectl|sudo|systemctl|journalctl|curl)\b/i;
 
 export function findCommandInText(
   s: Scenario,
@@ -122,7 +139,11 @@ export function questionsIn(text: string): string[] {
 
 // Answer a question the agent asked (each scripted answer is used once).
 // Only questions count: an analysis that merely mentions "Kubernetes" isn't asking.
-export function matchAnswer(s: Scenario, run: RunState, text: string): string | null {
+export function matchAnswer(
+  s: Scenario,
+  run: RunState,
+  text: string
+): string | null {
   const questions = questionsIn(text).join("\n");
   if (!questions) return null;
   for (let i = 0; i < s.answers.length; i++) {

@@ -19,7 +19,7 @@
     "lint": "oxlint src/",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "oxfmt --check . && oxlint src/ && tsc"
+    "check": "oxfmt --check src test && oxlint src/ && tsc"
   },
   "dependencies": {
     "@cloudflare/ai-chat": "^0.9.3",

@@ -149,5 +149,3 @@ Rules:
 - If absolute timestamps and relative ones (pod AGE, "6h43m") disagree, prefer the relative ones for durations, and say the absolute times may be from a replayed demo.
 - If the cluster status at time of writing is UNKNOWN, cluster health wasn't the symptom and wasn't re-checked. Don't claim a health status; describe how recovery was actually verified (e.g. disk usage dropped, the block was removed, writes resumed).
 `;
-
-

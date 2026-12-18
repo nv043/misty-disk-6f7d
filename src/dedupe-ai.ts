@@ -10,7 +10,9 @@ export function dedupeAiBinding(ai: Ai): Ai {
         return typeof value === "function" ? value.bind(target) : value;
       }
       return async (...args: unknown[]) => {
-        const out = await (value as (...a: unknown[]) => Promise<unknown>).apply(target, args);
+        const out = await (
+          value as (...a: unknown[]) => Promise<unknown>
+        ).apply(target, args);
         if (!(out instanceof ReadableStream)) return out;
         return out
           .pipeThrough(new TextDecoderStream())
@@ -45,7 +47,8 @@ export function fixLine(line: string): string {
     const delta = chunk.choices?.[0]?.delta;
 
     // Text: drop the native copy only if it's an exact duplicate of the OpenAI-style delta
-    if (chunk.response && delta?.content && chunk.response === delta.content) chunk.response = "";
+    if (chunk.response && delta?.content && chunk.response === delta.content)
+      chunk.response = "";
 
     // Tool calls: same, only when the two copies carry identical fragments
     if (
@@ -64,9 +67,18 @@ export function fixLine(line: string): string {
 // Compare the parts that get emitted: name and argument fragment per index
 function toolCallKey(calls: unknown[]): string {
   return JSON.stringify(
-    (calls as { index?: number; name?: string; arguments?: unknown; function?: { name?: string; arguments?: unknown } }[]).map(
-      (c) => [c.index ?? 0, c.function?.name ?? c.name ?? "", c.function?.arguments ?? c.arguments ?? ""]
-    )
+    (
+      calls as {
+        index?: number;
+        name?: string;
+        arguments?: unknown;
+        function?: { name?: string; arguments?: unknown };
+      }[]
+    ).map((c) => [
+      c.index ?? 0,
+      c.function?.name ?? c.name ?? "",
+      c.function?.arguments ?? c.arguments ?? ""
+    ])
   );
 }
 

@@ -19,8 +19,14 @@ export function lastClusterStatus(messages: ChatMessage[]): ClusterStatus {
   for (const msg of messages) {
     for (const part of msg.parts as Part[]) {
       let pasted: string | undefined;
-      if (part.type === "tool-askEngineerToRun") pasted = part.output?.engineerReply;
-      else if (msg.role === "user" && part.type === "text" && part.text && !isPlainComment(part.text)) {
+      if (part.type === "tool-askEngineerToRun")
+        pasted = part.output?.engineerReply;
+      else if (
+        msg.role === "user" &&
+        part.type === "text" &&
+        part.text &&
+        !isPlainComment(part.text)
+      ) {
         pasted = part.text;
       }
       const m = pasted?.match(/"status"\s*:\s*"(green|yellow|red)"/);
@@ -33,7 +39,10 @@ export function lastClusterStatus(messages: ChatMessage[]): ClusterStatus {
 // Why a post-mortem can't start right now, or null if it can.
 // Only a RED cluster blocks it: some incidents (e.g. disk flood stage) never touch
 // cluster health, and their recovery is verified another way.
-export function postMortemBlocker(health: ClusterStatus, postMortemStatus: string): string | null {
+export function postMortemBlocker(
+  health: ClusterStatus,
+  postMortemStatus: string
+): string | null {
   if (postMortemStatus === "gathering" || postMortemStatus === "drafting") {
     return "A post-mortem is already being drafted.";
   }
@@ -50,7 +59,8 @@ export function lastEngineerText(messages: ChatMessage[]): string {
     const parts = messages[i].parts as Part[];
     for (let j = parts.length - 1; j >= 0; j--) {
       const p = parts[j];
-      if (messages[i].role === "user" && p.type === "text" && p.text) return p.text;
+      if (messages[i].role === "user" && p.type === "text" && p.text)
+        return p.text;
       if (p.type === "tool-askEngineerToRun" && p.output?.engineerReply) {
         return p.output.engineerReply;
       }
@@ -68,7 +78,8 @@ export function postMortemAlreadyCalled(messages: ChatMessage[]): boolean {
       if (p.type === "tool-writePostMortem") return true;
       // Reached the engineer's latest message without seeing a call
       if (messages[i].role === "user" && p.type === "text") return false;
-      if (p.type === "tool-askEngineerToRun" && p.output?.engineerReply) return false;
+      if (p.type === "tool-askEngineerToRun" && p.output?.engineerReply)
+        return false;
     }
   }
   return false;
@@ -76,7 +87,9 @@ export function postMortemAlreadyCalled(messages: ChatMessage[]): boolean {
 
 // Does this message ask for a post-mortem?
 export function isPostMortemRequest(text: string): boolean {
-  return /post.?mortem|incident report|write.?up|write (this|it|all this) up/i.test(text);
+  return /post.?mortem|incident report|write.?up|write (this|it|all this) up/i.test(
+    text
+  );
 }
 
 // Short plain-text replies (corrections, context) as opposed to pasted command output
@@ -96,12 +109,20 @@ export function normalizeFacts(facts: unknown): string[] {
         ? Object.values(facts)
         : [];
   return raw
-    .map((f) => String(f).replace(/^[-*]\s*/, "").trim())
+    .map((f) =>
+      String(f)
+        .replace(/^[-*]\s*/, "")
+        .trim()
+    )
     .filter(Boolean);
 }
 
 // Add new facts: no duplicates, keep the newest 30
-export function mergeFacts(existing: string[], added: string[], max = 30): string[] {
+export function mergeFacts(
+  existing: string[],
+  added: string[],
+  max = 30
+): string[] {
   return [...new Set([...existing, ...added])].slice(-max);
 }
 

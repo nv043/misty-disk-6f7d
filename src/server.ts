@@ -25,7 +25,6 @@ export type PostMortem = {
   error?: string;
 };
 
-
 export type Incident = {
   facts: string[];
   commandsRun: string[];
@@ -35,14 +34,13 @@ export type Incident = {
 
 export { PostMortemWorkflow } from "./postmortem-workflow";
 
-
 export class ChatAgent extends AIChatAgent<Env, Incident> {
   initialState: Incident = {
-  facts: [],
-  commandsRun: [],
-  hypothesis: "",
-  postMortem: { status: "idle", markdown: "" }
-};
+    facts: [],
+    commandsRun: [],
+    hypothesis: "",
+    postMortem: { status: "idle", markdown: "" }
+  };
   maxPersistedMessages = 100;
   chatRecovery = true;
   // Wait for MCP connections to be re-established after hibernation before
@@ -55,28 +53,33 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
   }
 
   // Called by PostMortemWorkflow over RPC
-    getIncidentSnapshot(): string {
-      const { facts, commandsRun, hypothesis } = this.state;
-      const lines: string[] = [];
+  getIncidentSnapshot(): string {
+    const { facts, commandsRun, hypothesis } = this.state;
+    const lines: string[] = [];
 
-      for (const msg of this.messages) {
-        for (const part of msg.parts) {
-          if (part.type === "text" && part.text.trim()) {
-            lines.push(`${msg.role === "user" ? "ENGINEER" : "ASSISTANT"}: ${part.text.trim()}`);
-          } else if (part.type === "tool-askEngineerToRun") {
-            const p = part as {
-              input?: { command?: string; analysis?: string; body?: unknown };
-              output?: { engineerReply?: string };
-            };
-            if (p.input?.analysis) lines.push(`ASSISTANT ANALYSIS: ${p.input.analysis}`);
-            if (p.input?.command) {
-              lines.push(`COMMAND: ${p.input.command}${p.input.body ? ` ${JSON.stringify(p.input.body)}` : ""}`);
-            }
+    for (const msg of this.messages) {
+      for (const part of msg.parts) {
+        if (part.type === "text" && part.text.trim()) {
+          lines.push(
+            `${msg.role === "user" ? "ENGINEER" : "ASSISTANT"}: ${part.text.trim()}`
+          );
+        } else if (part.type === "tool-askEngineerToRun") {
+          const p = part as {
+            input?: { command?: string; analysis?: string; body?: unknown };
+            output?: { engineerReply?: string };
+          };
+          if (p.input?.analysis)
+            lines.push(`ASSISTANT ANALYSIS: ${p.input.analysis}`);
+          if (p.input?.command) {
+            lines.push(
+              `COMMAND: ${p.input.command}${p.input.body ? ` ${JSON.stringify(p.input.body)}` : ""}`
+            );
           }
         }
       }
+    }
 
-      return `CLUSTER STATUS AT TIME OF WRITING: ${lastClusterStatus(this.messages).toUpperCase()}
+    return `CLUSTER STATUS AT TIME OF WRITING: ${lastClusterStatus(this.messages).toUpperCase()}
 
         FACTS:
     ${facts.map((f) => `- ${f}`).join("\n") || "- none"}
@@ -89,17 +92,27 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
 
     TRANSCRIPT:
     ${lines.join("\n").slice(-40000)}`;
-    }
+  }
 
-    async onWorkflowError(_workflowName: string, _instanceId: string, error: string) {
-      console.error("[postmortem workflow error]", error);
-      this.setState({ ...this.state, postMortem: { status: "error", markdown: "", error } });
-    }
+  async onWorkflowError(
+    _workflowName: string,
+    _instanceId: string,
+    error: string
+  ) {
+    console.error("[postmortem workflow error]", error);
+    this.setState({
+      ...this.state,
+      postMortem: { status: "error", markdown: "", error }
+    });
+  }
 
-    @callable()
-    dismissPostMortem() {
-      this.setState({ ...this.state, postMortem: { status: "idle", markdown: "" } });
-    }
+  @callable()
+  dismissPostMortem() {
+    this.setState({
+      ...this.state,
+      postMortem: { status: "idle", markdown: "" }
+    });
+  }
 
   onStart() {
     // Configure OAuth popup behavior for MCP servers that require authentication
@@ -130,7 +143,9 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
   }
 
   async onChatMessage(_onFinish: unknown, options?: OnChatMessageOptions) {
-    const binding = MODEL.includes("llama") ? dedupeAiBinding(this.env.AI) : this.env.AI;
+    const binding = MODEL.includes("llama")
+      ? dedupeAiBinding(this.env.AI)
+      : this.env.AI;
     const workersai = createWorkersAI({ binding });
     const clusterStatus = lastClusterStatus(this.messages);
 
@@ -140,7 +155,10 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
     if (isPlainComment(lastReply)) {
       const fact = `Engineer said: "${lastReply}"`;
       if (!this.state.facts.includes(fact)) {
-        this.setState({ ...this.state, facts: mergeFacts(this.state.facts, [fact]) });
+        this.setState({
+          ...this.state,
+          facts: mergeFacts(this.state.facts, [fact])
+        });
       }
     }
     const { facts, commandsRun, hypothesis } = this.state;
@@ -160,7 +178,8 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
     
     Your next step must move toward this goal, UNLESS the latest output or the engineer's last message contradicts it. In that case, revise the hypothesis first.`;
     const wantsPostMortem =
-      isPostMortemRequest(lastEngineerText(this.messages)) && !postMortemAlreadyCalled(this.messages);
+      isPostMortemRequest(lastEngineerText(this.messages)) &&
+      !postMortemAlreadyCalled(this.messages);
     const result = streamText({
       model: workersai(MODEL, { sessionAffinity: this.sessionAffinity }),
       system: SYSTEM_PROMPT + "\n\n" + notebook,
@@ -181,7 +200,11 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
                 "Written TO the engineer, 1-3 sentences: what the previous output shows, quoting the key values. Not your internal reasoning or plans. Leave empty for the first command."
               ),
             facts: z
-              .union([z.string(), z.array(z.string()), z.record(z.string(), z.unknown())])
+              .union([
+                z.string(),
+                z.array(z.string()),
+                z.record(z.string(), z.unknown())
+              ])
               .nullish()
               .describe(
                 "NEW durable facts learned from the previous output. Omit this field when there are none (e.g. on the first command). E.g. 'Cluster should have 3 nodes, only 2 present'"
@@ -201,12 +224,14 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
               .record(z.string(), z.unknown())
               .nullish()
               .describe(
-                "JSON request body for PUT/POST Elasticsearch calls, as an object, e.g. {\"persistent\": {\"cluster.routing.allocation.enable\": null}}. Omit for GET and host commands."
+                'JSON request body for PUT/POST Elasticsearch calls, as an object, e.g. {"persistent": {"cluster.routing.allocation.enable": null}}. Omit for GET and host commands.'
               ),
             reason: z
               .string()
               .nullish()
-              .describe("One short sentence to the engineer on why this command is next. Don't repeat the analysis.")
+              .describe(
+                "One short sentence to the engineer on why this command is next. Don't repeat the analysis."
+              )
           })
         }),
         writePostMortem: tool({
@@ -215,16 +240,26 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
           inputSchema: z.object({}),
           // Only show the approval card when the post-mortem would actually start
           needsApproval: async () =>
-            postMortemBlocker(lastClusterStatus(this.messages), this.state.postMortem.status) === null,
+            postMortemBlocker(
+              lastClusterStatus(this.messages),
+              this.state.postMortem.status
+            ) === null,
           execute: async () => {
-            const blocked = postMortemBlocker(lastClusterStatus(this.messages), this.state.postMortem.status);
+            const blocked = postMortemBlocker(
+              lastClusterStatus(this.messages),
+              this.state.postMortem.status
+            );
             if (blocked) return { started: false, message: blocked };
             const workflowId = await this.runWorkflow("POSTMORTEM_WORKFLOW", {
               requestedAt: new Date().toISOString()
             });
-            return { started: true, workflowId, message: "Drafting in the background; it will appear in a panel." };
+            return {
+              started: true,
+              workflowId,
+              message: "Drafting in the background; it will appear in a panel."
+            };
           }
-        }),
+        })
       },
       stopWhen: stepCountIs(5),
       onFinish: ({ totalUsage }) => {
@@ -264,7 +299,10 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
               ...this.state,
               facts: mergeFacts(this.state.facts, newFacts),
               commandsRun: input.command
-                ? [...this.state.commandsRun, `${new Date().toISOString().slice(0, 16)}Z  ${input.command}`]
+                ? [
+                    ...this.state.commandsRun,
+                    `${new Date().toISOString().slice(0, 16)}Z  ${input.command}`
+                  ]
                 : this.state.commandsRun,
               hypothesis: input.hypothesis?.trim() || this.state.hypothesis
             });
@@ -272,10 +310,15 @@ export class ChatAgent extends AIChatAgent<Env, Incident> {
         }
         for (const part of content) {
           if (part.type === "tool-error") {
-            console.error("[tool error]", part.toolName, JSON.stringify(part.input), part.error);
+            console.error(
+              "[tool error]",
+              part.toolName,
+              JSON.stringify(part.input),
+              part.error
+            );
           }
         }
-      },
+      }
     });
 
     return result.toUIMessageStreamResponse({

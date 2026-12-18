@@ -129,16 +129,21 @@ function findPendingCommand(messages: UIMessage[]) {
   );
 }
 
-
 function CommandCard({ part }: { part: ToolPart }) {
-  const { analysis = "", command: rawCommand = "", reason = "", body } = (part.input ?? {}) as {
+  const {
+    analysis = "",
+    command: rawCommand = "",
+    reason = "",
+    body
+  } = (part.input ?? {}) as {
     analysis?: string | null;
     command?: string;
     reason?: string | null;
     body?: Record<string, unknown> | null;
   };
   const command =
-    normalizeCommand(rawCommand) + (body ? `\n${JSON.stringify(body, null, 2)}` : "");
+    normalizeCommand(rawCommand) +
+    (body ? `\n${JSON.stringify(body, null, 2)}` : "");
   const reply =
     part.state === "output-available"
       ? ((part.output as { engineerReply?: string })?.engineerReply ?? "")
@@ -149,7 +154,11 @@ function CommandCard({ part }: { part: ToolPart }) {
       <div className="flex justify-start">
         <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-kumo-base text-kumo-default leading-relaxed p-3 space-y-2">
           {analysis && (
-            <Streamdown className="sd-theme" plugins={{ code }} controls={false}>
+            <Streamdown
+              className="sd-theme"
+              plugins={{ code }}
+              controls={false}
+            >
               {analysis}
             </Streamdown>
           )}
@@ -163,7 +172,11 @@ function CommandCard({ part }: { part: ToolPart }) {
             <pre className="flex-1 font-mono text-sm bg-kumo-control rounded-lg px-3 py-2 overflow-auto whitespace-pre-wrap">
               {command}
             </pre>
-            <Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(command)}>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => navigator.clipboard.writeText(command)}
+            >
               Copy
             </Button>
           </div>
@@ -182,11 +195,17 @@ function EngineerReply({ text }: { text: string }) {
       <div className="max-w-[85%] px-4 py-2.5 rounded-2xl rounded-br-md bg-kumo-contrast text-kumo-inverse">
         {lines.length > 8 ? (
           <details>
-            <summary className="cursor-pointer text-sm">Output ({lines.length} lines)</summary>
-            <pre className="text-[11px] mt-2 max-h-80 overflow-auto">{text}</pre>
+            <summary className="cursor-pointer text-sm">
+              Output ({lines.length} lines)
+            </summary>
+            <pre className="text-[11px] mt-2 max-h-80 overflow-auto">
+              {text}
+            </pre>
           </details>
         ) : (
-          <pre className={`text-sm whitespace-pre-wrap ${lines.length > 1 ? "font-mono" : "font-sans"}`}>
+          <pre
+            className={`text-sm whitespace-pre-wrap ${lines.length > 1 ? "font-mono" : "font-sans"}`}
+          >
             {text}
           </pre>
         )}
@@ -196,10 +215,13 @@ function EngineerReply({ text }: { text: string }) {
 }
 function ToolPartView({
   part,
-  addToolApprovalResponse,
+  addToolApprovalResponse
 }: {
   part: UIMessage["parts"][number];
-  addToolApprovalResponse: (response: { id: string; approved: boolean }) => void;
+  addToolApprovalResponse: (response: {
+    id: string;
+    approved: boolean;
+  }) => void;
   addToolOutput: AddToolOutput;
 }) {
   if (!isToolUIPart(part)) return null;
@@ -343,7 +365,13 @@ function ToolPartView({
   return null;
 }
 
-function PostMortemPanel({ pm, onClose }: { pm: PostMortem; onClose: () => void }) {
+function PostMortemPanel({
+  pm,
+  onClose
+}: {
+  pm: PostMortem;
+  onClose: () => void;
+}) {
   if (pm.status === "idle") return null;
 
   if (pm.status === "gathering" || pm.status === "drafting") {
@@ -351,7 +379,9 @@ function PostMortemPanel({ pm, onClose }: { pm: PostMortem; onClose: () => void 
       <Surface className="px-4 py-3 rounded-xl ring ring-kumo-line flex items-center gap-2">
         <GearIcon size={14} className="animate-spin text-kumo-inactive" />
         <Text size="sm">
-          {pm.status === "gathering" ? "Gathering incident data..." : "Drafting post-mortem..."}
+          {pm.status === "gathering"
+            ? "Gathering incident data..."
+            : "Drafting post-mortem..."}
         </Text>
       </Surface>
     );
@@ -361,7 +391,9 @@ function PostMortemPanel({ pm, onClose }: { pm: PostMortem; onClose: () => void 
     return (
       <Surface className="px-4 py-3 rounded-xl ring-2 ring-kumo-danger">
         <Text size="sm">Post-mortem failed: {pm.error}</Text>
-        <Button size="sm" variant="secondary" onClick={onClose}>Dismiss</Button>
+        <Button size="sm" variant="secondary" onClick={onClose}>
+          Dismiss
+        </Button>
       </Surface>
     );
   }
@@ -369,12 +401,20 @@ function PostMortemPanel({ pm, onClose }: { pm: PostMortem; onClose: () => void 
   return (
     <Surface className="px-4 py-3 rounded-xl ring ring-kumo-line">
       <div className="flex items-center justify-between mb-2">
-        <Text size="sm" bold>Post-mortem draft</Text>
+        <Text size="sm" bold>
+          Post-mortem draft
+        </Text>
         <div className="flex gap-2">
-          <Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(pm.markdown)}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => navigator.clipboard.writeText(pm.markdown)}
+          >
             Copy markdown
           </Button>
-          <Button size="sm" variant="secondary" onClick={onClose}>Close</Button>
+          <Button size="sm" variant="secondary" onClick={onClose}>
+            Close
+          </Button>
         </div>
       </div>
       <Streamdown className="sd-theme" plugins={{ code }} controls={false}>
@@ -401,7 +441,6 @@ function getIncidentId(): string {
 // ── Main chat ─────────────────────────────────────────────────────────
 
 function Chat() {
-  
   const [connected, setConnected] = useState(false);
   const [input, setInput] = useState("");
   const [showDebug, setShowDebug] = useState(false);
@@ -427,7 +466,10 @@ function Chat() {
   const agent = useAgent<ChatAgent>({
     agent: "ChatAgent",
     name: incidentId,
-    onStateUpdate: useCallback((state: unknown) => setIncident(state as Incident), []),
+    onStateUpdate: useCallback(
+      (state: unknown) => setIncident(state as Incident),
+      []
+    ),
     onOpen: useCallback(() => setConnected(true), []),
     onClose: useCallback(() => setConnected(false), []),
     onError: useCallback(
@@ -512,7 +554,8 @@ function Chat() {
   const pendingCommand = findPendingCommand(messages);
   const isStreaming = status === "streaming" || status === "submitted";
   const sendText = useCallback(
-    (text: string) => sendMessage({ role: "user", parts: [{ type: "text", text }] }),
+    (text: string) =>
+      sendMessage({ role: "user", parts: [{ type: "text", text }] }),
     [sendMessage]
   );
   const resetChat = useCallback(() => {
@@ -620,7 +663,8 @@ function Chat() {
         toolCallId: pending.toolCallId,
         // Cap size so one huge paste can't blow Llama's 24k context
         output: {
-          engineerReply: text.length > 8000 ? `${text.slice(0, 8000)}\n[truncated]` : text
+          engineerReply:
+            text.length > 8000 ? `${text.slice(0, 8000)}\n[truncated]` : text
         }
       });
       return;
@@ -631,7 +675,15 @@ function Chat() {
 
     sendMessage({ role: "user", parts });
     if (textareaRef.current) textareaRef.current.style.height = "auto";
-  }, [input, attachments, isStreaming, sendMessage, messages, addToolOutput, demo]);
+  }, [
+    input,
+    attachments,
+    isStreaming,
+    sendMessage,
+    messages,
+    addToolOutput,
+    demo
+  ]);
   return (
     <div
       className="flex flex-col h-screen bg-kumo-elevated relative"
@@ -874,24 +926,24 @@ function Chat() {
               title="Start a conversation, or pick > Play a demo"
               contents={
                 <div className="flex flex-wrap justify-center gap-2">
-                  {[
-                    "I need help troubleshooting Elasticsearch",
-                  ].map((prompt) => (
-                    <Button
-                      key={prompt}
-                      variant="outline"
-                      size="sm"
-                      disabled={isStreaming}
-                      onClick={() => {
-                        sendMessage({
-                          role: "user",
-                          parts: [{ type: "text", text: prompt }]
-                        });
-                      }}
-                    >
-                      {prompt}
-                    </Button>
-                  ))}
+                  {["I need help troubleshooting Elasticsearch"].map(
+                    (prompt) => (
+                      <Button
+                        key={prompt}
+                        variant="outline"
+                        size="sm"
+                        disabled={isStreaming}
+                        onClick={() => {
+                          sendMessage({
+                            role: "user",
+                            parts: [{ type: "text", text: prompt }]
+                          });
+                        }}
+                      >
+                        {prompt}
+                      </Button>
+                    )
+                  )}
                 </div>
               }
             />

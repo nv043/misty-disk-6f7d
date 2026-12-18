@@ -5,7 +5,9 @@ const parse = (line: string) => JSON.parse(line.slice("data: ".length));
 
 describe("fixLine", () => {
   it("drops the native text when the OpenAI-style delta has it too", () => {
-    const fixed = parse(fixLine('data: {"response":"To","choices":[{"delta":{"content":"To"}}]}'));
+    const fixed = parse(
+      fixLine('data: {"response":"To","choices":[{"delta":{"content":"To"}}]}')
+    );
     expect(fixed.response).toBe("");
     expect(fixed.choices[0].delta.content).toBe("To");
   });
@@ -25,7 +27,11 @@ describe("fixLine", () => {
   });
 
   it("keeps both copies when they differ (not a duplicate)", () => {
-    const fixed = parse(fixLine('data: {"response":"_","choices":[{"delta":{"content":"cluster"}}]}'));
+    const fixed = parse(
+      fixLine(
+        'data: {"response":"_","choices":[{"delta":{"content":"cluster"}}]}'
+      )
+    );
     expect(fixed.response).toBe("_");
     expect(fixed.choices[0].delta.content).toBe("cluster");
   });
@@ -47,7 +53,8 @@ describe("fixLine", () => {
 
 describe("fixSseLines", () => {
   it("fixes events that are split across chunks", async () => {
-    const event = 'data: {"response":"Hi","choices":[{"delta":{"content":"Hi"}}]}\n';
+    const event =
+      'data: {"response":"Hi","choices":[{"delta":{"content":"Hi"}}]}\n';
     const chunks = [event.slice(0, 20), event.slice(20)];
     const input = new ReadableStream<string>({
       start(c) {

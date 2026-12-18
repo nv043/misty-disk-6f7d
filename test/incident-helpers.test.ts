@@ -13,7 +13,10 @@ import {
 } from "../src/incident-helpers";
 
 // Small builders for chat messages in the shape the agent stores them
-const user = (text: string): ChatMessage => ({ role: "user", parts: [{ type: "text", text }] });
+const user = (text: string): ChatMessage => ({
+  role: "user",
+  parts: [{ type: "text", text }]
+});
 const assistantText = (text: string): ChatMessage => ({
   role: "assistant",
   parts: [{ type: "text", text }]
@@ -34,17 +37,27 @@ const postMortemCall = (): ChatMessage => ({
 });
 
 const health = (status: string, pretty = true) =>
-  pretty ? `{\n  "cluster_name" : "prod",\n  "status" : "${status}"\n}` : `{"cluster_name":"prod","status":"${status}"}`;
+  pretty
+    ? `{\n  "cluster_name" : "prod",\n  "status" : "${status}"\n}`
+    : `{"cluster_name":"prod","status":"${status}"}`;
 
 describe("lastClusterStatus", () => {
   it("is unknown before any health output", () => {
     expect(lastClusterStatus([user("cluster is red")])).toBe("unknown");
-    expect(lastClusterStatus([user("hi"), command("GET _cluster/health")])).toBe("unknown");
+    expect(
+      lastClusterStatus([user("hi"), command("GET _cluster/health")])
+    ).toBe("unknown");
   });
 
   it("reads pretty-printed and compact JSON", () => {
-    expect(lastClusterStatus([command("GET _cluster/health", health("red"))])).toBe("red");
-    expect(lastClusterStatus([command("GET _cluster/health", health("yellow", false))])).toBe("yellow");
+    expect(
+      lastClusterStatus([command("GET _cluster/health", health("red"))])
+    ).toBe("red");
+    expect(
+      lastClusterStatus([
+        command("GET _cluster/health", health("yellow", false))
+      ])
+    ).toBe("yellow");
   });
 
   it("returns the most recent status", () => {
@@ -57,28 +70,40 @@ describe("lastClusterStatus", () => {
   });
 
   it("ignores a status mentioned in a short comment", () => {
-    expect(lastClusterStatus([user('it says "status": "green" now')])).toBe("unknown");
+    expect(lastClusterStatus([user('it says "status": "green" now')])).toBe(
+      "unknown"
+    );
   });
 
   it("reads health output pasted as a normal chat message", () => {
-    const msgs = [command("GET _cluster/health", health("red")), user(health("green"))];
+    const msgs = [
+      command("GET _cluster/health", health("red")),
+      user(health("green"))
+    ];
     expect(lastClusterStatus(msgs)).toBe("green");
   });
 });
 
 describe("lastEngineerText", () => {
   it("returns a normal chat message", () => {
-    expect(lastEngineerText([user("first"), assistantText("ok"), user("second")])).toBe("second");
+    expect(
+      lastEngineerText([user("first"), assistantText("ok"), user("second")])
+    ).toBe("second");
   });
 
   it("returns a reply sent as a command's output", () => {
-    expect(lastEngineerText([user("hi"), command("GET _cluster/health", "is that safe?")])).toBe(
-      "is that safe?"
-    );
+    expect(
+      lastEngineerText([
+        user("hi"),
+        command("GET _cluster/health", "is that safe?")
+      ])
+    ).toBe("is that safe?");
   });
 
   it("skips a command that hasn't been answered yet", () => {
-    expect(lastEngineerText([user("hi"), command("GET _cluster/health")])).toBe("hi");
+    expect(lastEngineerText([user("hi"), command("GET _cluster/health")])).toBe(
+      "hi"
+    );
   });
 
   it("is empty for an empty chat", () => {
@@ -88,20 +113,34 @@ describe("lastEngineerText", () => {
 
 describe("postMortemAlreadyCalled", () => {
   it("is false right after the request", () => {
-    expect(postMortemAlreadyCalled([user("write up a post-mortem")])).toBe(false);
+    expect(postMortemAlreadyCalled([user("write up a post-mortem")])).toBe(
+      false
+    );
   });
 
   it("is true once the tool was called after the request (approval continuation)", () => {
-    expect(postMortemAlreadyCalled([user("write up a post-mortem"), postMortemCall()])).toBe(true);
+    expect(
+      postMortemAlreadyCalled([
+        user("write up a post-mortem"),
+        postMortemCall()
+      ])
+    ).toBe(true);
   });
 
   it("works when the request was sent as a command's output", () => {
-    const msgs = [command("GET _cluster/health", "can you write a postmortem?"), postMortemCall()];
+    const msgs = [
+      command("GET _cluster/health", "can you write a postmortem?"),
+      postMortemCall()
+    ];
     expect(postMortemAlreadyCalled(msgs)).toBe(true);
   });
 
   it("resets after a new engineer message", () => {
-    const msgs = [user("post-mortem please"), postMortemCall(), user("write it up again")];
+    const msgs = [
+      user("post-mortem please"),
+      postMortemCall(),
+      user("write it up again")
+    ];
     expect(postMortemAlreadyCalled(msgs)).toBe(false);
   });
 });
@@ -124,7 +163,11 @@ describe("isPostMortemRequest", () => {
 describe("isPlainComment", () => {
   it("accepts short corrections", () => {
     expect(isPlainComment("there's only one node in this cluster")).toBe(true);
-    expect(isPlainComment("i think it's a problem with elastic. kubernetes seems fine")).toBe(true);
+    expect(
+      isPlainComment(
+        "i think it's a problem with elastic. kubernetes seems fine"
+      )
+    ).toBe(true);
   });
 
   it("rejects pasted output", () => {
@@ -141,11 +184,16 @@ describe("isPlainComment", () => {
 
 describe("normalizeFacts", () => {
   it("splits Llama's newline-separated string", () => {
-    expect(normalizeFacts("- Cluster is red\n* 0 replicas\n\n")).toEqual(["Cluster is red", "0 replicas"]);
+    expect(normalizeFacts("- Cluster is red\n* 0 replicas\n\n")).toEqual([
+      "Cluster is red",
+      "0 replicas"
+    ]);
   });
 
   it("accepts gpt-oss's array", () => {
-    expect(normalizeFacts(["Cluster is red", "  "])).toEqual(["Cluster is red"]);
+    expect(normalizeFacts(["Cluster is red", "  "])).toEqual([
+      "Cluster is red"
+    ]);
   });
 
   it("treats gpt-oss's empty object (and missing facts) as none", () => {
@@ -182,8 +230,12 @@ describe("normalizeCommand", () => {
 
   it("leaves correct and non-Elasticsearch commands alone", () => {
     expect(normalizeCommand("GET _cat/nodes?v")).toBe("GET _cat/nodes?v");
-    expect(normalizeCommand("kubectl get pods -n elastic")).toBe("kubectl get pods -n elastic");
-    expect(normalizeCommand("GET logs-*/_settings")).toBe("GET logs-*/_settings");
+    expect(normalizeCommand("kubectl get pods -n elastic")).toBe(
+      "kubectl get pods -n elastic"
+    );
+    expect(normalizeCommand("GET logs-*/_settings")).toBe(
+      "GET logs-*/_settings"
+    );
   });
 });
 
