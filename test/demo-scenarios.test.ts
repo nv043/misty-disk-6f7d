@@ -197,7 +197,9 @@ describe("demo scenarios", () => {
     });
 
     it("has at least one way to apply the fix", () => {
-      expect(s.responses.filter((r) => r.fixes).length).toBeGreaterThanOrEqual(1);
+      expect(s.responses.filter((r) => r.fixes).length).toBeGreaterThanOrEqual(
+        1
+      );
     });
 
     it("answers the opening health check", () => {
